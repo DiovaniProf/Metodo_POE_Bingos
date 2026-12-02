@@ -1,328 +1,335 @@
-<!DOCTYPE html>
-
+<!doctype html>
 <html lang="pt-BR">
 <head>
-<meta charset="utf-8"/>
-<meta content="width=device-width, initial-scale=1" name="viewport"/>
-<meta content="#081428" name="theme-color"/>
-<title>Bingo Inteligente V9.0 | Experiência Visual e Usabilidade</title>
-<link href="styles.css" rel="stylesheet"/>
-<link href="fullscreen.css" rel="stylesheet"/>
-<link href="winners.css" rel="stylesheet"/>
-<link href="management.css" rel="stylesheet"/>
-<link href="v9.css" rel="stylesheet"/></head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#081428">
+  <title>Bingo Inteligente V8.1 — Organização didática</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="fullscreen.css">
+  <link rel="stylesheet" href="winners.css">
+  <link rel="stylesheet" href="management.css">
+</head>
 <body>
-<div aria-hidden="true" class="ambient"></div>
-<header class="masthead">
-<div class="brand">
-<div aria-hidden="true" class="brand-mark">✦</div>
-<div>
-<p class="eyebrow">LABORATÓRIO DE EXPERIÊNCIAS EDUCACIONAIS</p>
-<h1>Bingo <span>Inteligente</span></h1>
-<p class="subtitle">Matrizes flexíveis, planilhas inteligentes e projeção didática.</p>
-</div>
-</div>
-<div class="head-actions"><div aria-label="Escolher visualização" class="v9-view-switch" role="group"><span class="v9-view-caption">Visualização</span><button aria-pressed="true" class="v9-view-choice active" id="btnModeTeacher" type="button">Professor</button><button aria-pressed="false" class="v9-view-choice" id="btnModeStudent" type="button">Aluno</button></div>
-<span aria-live="polite" class="save-status" id="saveStatus">Pronto para começar</span>
-<button class="btn btn-ghost" id="btnFullscreen" title="Alternar tela cheia" type="button">⛶ Tela cheia</button>
-<button class="btn btn-outline" id="btnExport" type="button">↓ Exportar sessão</button>
-<label class="btn btn-outline file-label">↑ Importar sessão<input accept=".json,application/json" hidden="" id="fileSession" type="file"/></label>
-</div>
-</header>
-<div aria-label="Indicadores do bingo" class="summary">
-<div class="stat"><span>Pedras na matriz</span><strong id="statTotal">30</strong></div>
-<div class="stat"><span>Pedras sorteadas</span><strong id="statDrawn">0</strong></div>
-<div class="stat"><span>Participantes</span><strong id="statPlayers">0</strong></div>
-<div class="stat"><span>Cartelas completas</span><strong id="statWinners">0</strong></div>
-<div class="stat stat-last"><span>Última pedra</span><strong id="statLast">—</strong></div>
-</div>
-<main class="dashboard">
-<aside class="panel controls-panel">
-<div class="section-title"><span class="num">01</span><h2>Painel de controle</h2></div>
-<div class="panel-body">
-<div class="field-group">
-<div class="management-launch"><label class="field-label" for="matrixFile">Carregar matriz <small>(.xlsx, .xlsm ou .csv)</small></label><button class="manage-launch-button" id="btnManageMatrix" title="Gerenciar matriz em tela cheia" type="button">⛶ TELA CHEIA</button></div>
-<label class="upload-zone" for="matrixFile"><span class="upload-icon">▦</span><strong>Selecionar planilha da matriz</strong><small>Importe XLSX ou XLSM: dicionário e cartelas no mesmo arquivo</small></label>
-<input accept=".xlsx,.xlsm,.csv,text/csv" hidden="" id="matrixFile" type="file"/>
-<span class="file-note" id="matrixNote">Exemplo inicial: 10 movimentos + 20 representantes; ou carregue o modelo flexível</span>
-<a class="btn btn-link" download="" href="modelos/Modelo_Bingo_Flexivel_V7.xlsx">↓ Modelo flexível: 1, 2, 3 pedras ou números</a>
-<p class="helper">Arquivos <strong>.xlsx</strong> e <strong>.xlsm</strong> são verificados pelo formato interno, não apenas pela extensão. O bingo lê dados e fórmulas armazenadas, mas nunca executa macros VBA.</p>
-</div>
-<div class="field-group">
-<label class="field-label" for="drawMode">Regra de sorteio</label>
-<select class="control-input" id="drawMode"><option value="groups">Vinculado: 1º item + demais da linha</option><option value="individual">Individual: todas as pedras aleatórias</option></select>
-<p class="helper">No modo vinculado, o 1º termo do par ou trio sai antes dos demais. Para bingo numérico ou uma palavra, use sorteio individual.</p>
-</div>
-<div class="field-group display-layout-group">
-<label class="field-label" for="layoutMode">Organização visual das pedras na matriz</label>
-<select aria-describedby="layoutModeHelp" class="control-input" id="layoutMode"></select>
-<button class="btn btn-soft full-width" hidden="" id="btnReshuffle" type="button">⤨ REEMBARALHAR MATRIZ</button>
-<p class="helper" id="layoutModeHelp">A aparência muda, mas a sequência vinculada de sorteio é preservada.</p>
-</div>
-<div class="field-group">
-<label class="field-label">Dimensões da matriz</label>
-<div class="dimensions">
-<label>Linhas<input id="gridRows" max="100" min="1" step="1" type="number" value="10"/></label>
-<span aria-hidden="true">×</span>
-<label>Colunas<input id="gridCols" max="20" min="1" step="1" type="number" value="3"/></label>
-</div>
-<label class="switch-row"><input checked="" id="autoLayout" type="checkbox"/><span>Ajustar linhas ao total de pedras</span></label>
-<p class="helper" id="layoutHint">10 linhas × 3 colunas · 30 posições</p>
-</div>
-<div class="field-group">
-<button class="btn btn-soft full-width" id="btnManual" type="button">✎ Inserir pedras manualmente</button>
-<div class="manual-box" hidden="" id="manualBox">
-<label class="field-label" for="manualText">Uma linha por grupo ou por pedra</label>
-<textarea id="manualText" placeholder="Barroco; Caravaggio; Rembrandt
-Cubismo; Picasso; Braque" rows="6"></textarea>
-<small>Separe os itens do mesmo grupo com ponto e vírgula (;) ou TAB.</small>
-<button class="btn btn-primary full-width" id="btnApplyManual" type="button">Aplicar nova matriz</button>
-</div>
-</div>
+  <div class="ambient" aria-hidden="true"></div>
+  <header class="masthead">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">✦</div>
+      <div>
+        <p class="eyebrow">LABORATÓRIO DE EXPERIÊNCIAS EDUCACIONAIS</p>
+        <h1>Bingo <span>Inteligente</span></h1>
+        <p class="subtitle">Matrizes flexíveis, sorteios vinculados e acompanhamento das cartelas.</p>
+      </div>
+    </div>
+    <div class="head-actions">
+      <span class="save-status" id="saveStatus" aria-live="polite">Pronto para começar</span>
+      <button class="btn btn-ghost" id="btnFullscreen" type="button" title="Alternar tela cheia">⛶ Tela cheia</button>
+      <button class="btn btn-outline" id="btnExport" type="button">↓ Exportar sessão</button>
+      <label class="btn btn-outline file-label">↑ Importar sessão<input type="file" id="fileSession" accept=".json,application/json" hidden></label>
+    </div>
+  </header>
 
+  <div class="summary" aria-label="Indicadores do bingo">
+    <div class="stat"><span>Pedras na matriz</span><strong id="statTotal">30</strong></div>
+    <div class="stat"><span>Pedras sorteadas</span><strong id="statDrawn">0</strong></div>
+    <div class="stat"><span>Participantes</span><strong id="statPlayers">0</strong></div>
+    <div class="stat"><span>Cartelas completas</span><strong id="statWinners">0</strong></div>
+    <div class="stat stat-last"><span>Última pedra</span><strong id="statLast">—</strong></div>
+  </div>
 
-<div class="history-top">
-<h3>Histórico de pedras sorteadas</h3>
-<span class="count-pill" id="historyCount">0</span>
-</div>
-<ol aria-label="Histórico de pedras" class="history" id="history"></ol>
-</div>
-</aside>
-<section class="panel matrix-panel">
-<div class="section-title matrix-title"><div class="title-inline"><span class="num">02</span><div><h2>Cartela matriz</h2><p>Acompanhe o sorteio em tempo real</p></div></div><button class="btn btn-ghost tiny" id="btnDownloadMatrix" type="button">↓ Exportar matriz CSV</button></div>
-<div class="matrix-action-zone" id="matrixActions"><div class="matrix-action-head"><div><strong>Pronto para o próximo sorteio</strong><span>Os comandos ficam próximos da cartela para facilitar a aula.</span></div><span class="v9-mode-label" id="matrixModeLabel">Modo professor</span></div><div class="draw-actions">
-<button class="btn btn-primary btn-draw" id="btnDraw" type="button">✦ SORTEAR PEDRA</button>
-<button class="btn btn-warning" id="btnRestart" type="button">↺ Reiniciar sorteios</button>
-</div><div class="current-draw">
-<small>PEDRA SORTEADA</small>
-<strong aria-live="polite" id="currentStone">Aguardando o primeiro sorteio</strong>
-<span id="queueMessage">Pronto para sortear o primeiro grupo</span>
-</div></div><div class="matrix-legends"><div><i class="dot dot-blue"></i> Disponível</div><div><i class="dot dot-green"></i> Sorteada</div><div><i class="dot dot-yellow"></i> Última sorteada</div></div>
-<div class="matrix-scroll" id="matrixScroll">
-<div aria-label="Cartela matriz" class="matrix-grid" id="matrixGrid"></div>
-</div>
-<div class="matrix-footer"><span id="matrixDetails">30 pedras • 10 grupos</span><span id="matrixOrderLabel">Grupos em sequência · sorteio independente da posição</span></div>
-</section>
-<aside class="panel players-panel">
-<div class="section-title"><span class="num">03</span><h2>Cartelas dos alunos</h2></div>
-<div class="panel-body">
-<div class="field-group">
-<div class="management-launch"><label class="field-label" for="playersFile">Upload das cartelas dos alunos</label><button class="manage-launch-button" id="btnManagePlayers" title="Gerenciar cartelas dos alunos em tela cheia" type="button">⛶ TELA CHEIA</button></div>
-<label class="upload-zone upload-compact" for="playersFile"><span class="upload-icon">⇪</span><strong>Importar planilha de participantes</strong><small>Aceita XLSX e XLSM; macros não são executadas. Valida códigos 01–09</small></label>
-<input accept=".xlsx,.xlsm,.csv,text/csv" hidden="" id="playersFile" type="file"/>
-<span class="file-note" id="playersNote">Nenhuma planilha carregada</span>
-<button class="btn btn-link" id="btnSample" type="button">↓ Baixar modelo de cartelas CSV</button>
-</div>
-<div class="field-group card-layout-controls">
-<label class="field-label">Dimensões das cartelas individuais</label>
-<div class="dimensions">
-<label>Linhas<input id="cardRows" max="100" min="1" step="1" type="number" value="4"/></label>
-<span aria-hidden="true">×</span>
-<label>Colunas<input id="cardCols" max="20" min="1" step="1" type="number" value="5"/></label>
-</div>
-<label class="switch-row"><input checked="" id="cardAuto" type="checkbox"/><span>Ajustar linhas automaticamente</span></label>
-<p class="helper" id="cardHint">4 linhas × 5 colunas · 20 posições</p>
-</div>
-<div class="player-heading"><h3>Classificação ao vivo</h3><span class="count-pill" id="playersCount">0 alunos</span></div>
-<p class="helper ranking-help">Concluiu primeiro = 1º. Alunos que concluem no mesmo sorteio ficam empatados.</p>
-<label class="search-box"><span>⌕</span><input aria-label="Buscar participante" id="playerSearch" placeholder="Buscar participante"/></label>
-<div class="players-list" id="playersList"><div class="empty-state">Importe a planilha para acompanhar cada cartela automaticamente.</div></div>
-<div class="player-footer"><button class="btn btn-soft full-width" id="btnReport" type="button">↓ Baixar relatório de resultados CSV</button></div>
-</div>
-</aside>
-</main>
-<!-- Área de projeção: completamente independente do painel de configurações. -->
-<section aria-label="Bingo em tela cheia" class="presentation" id="presentation">
-<div class="presentation-shell">
-<div class="presentation-actions">
-<button class="fs-btn fs-btn-draw" id="fsDraw" type="button">✦ SORTEAR</button>
-<button class="fs-btn fs-btn-overview" id="fsOverview" type="button">▤ PARTICIPANTES E HISTÓRICO</button>
-</div>
-<div class="fs-matrix-scroll" id="fsMatrixScroll">
-<div aria-label="Cartela matriz projetada" class="matrix-grid fs-matrix-grid" id="fsMatrixGrid"></div>
-</div>
-</div>
-<div class="fs-overlay" hidden="" id="fsOverlay">
-<div class="fs-overlay-panel">
-<div class="fs-overlay-head">
-<h2>Participantes e histórico</h2>
-<button aria-label="Fechar acompanhamento" class="fs-close" id="fsCloseOverview" type="button">✕ Fechar</button>
-</div>
-<div class="fs-overview-grid" id="fsOverviewGrid">
-<section aria-label="Progresso dos participantes" class="fs-overview-col">
-<div class="fs-col-head"><h3>Progresso dos participantes</h3><span id="fsPlayersCount">0 participantes</span></div>
-<div class="fs-list" id="fsPlayersList"></div>
-</section>
-<section aria-label="Histórico de sorteios" class="fs-overview-col">
-<div class="fs-col-head"><h3>Pedras sorteadas</h3><span id="fsHistoryCount">0 pedras</span></div>
-<div class="fs-list" id="fsHistoryList"></div>
-</section>
-</div>
-<section aria-label="Cartela do participante" class="fs-detail" hidden="" id="fsDetail">
-<div class="fs-detail-bar"><button class="fs-back" id="fsBackDetail" type="button">← Voltar à classificação</button><h3 id="fsDetailName"></h3><span id="fsDetailProgress"></span></div>
-<div class="fs-detail-scroll"><div class="fs-detail-grid" id="fsDetailGrid"></div></div>
-</section>
-</div>
-</div>
-<!-- Aviso de vitória dentro do elemento em tela cheia (não encerra a projeção). -->
-<div aria-labelledby="fsWinHeading" aria-modal="true" class="win-notice" hidden="" id="fsWinNotice" role="dialog">
-<div class="win-card" role="document">
-<span aria-hidden="true" class="win-spark">✦</span>
-<p class="win-eyebrow">CONQUISTA DESBLOQUEADA</p>
-<div aria-hidden="true" class="win-trophy">★</div>
-<h2 id="fsWinHeading">BINGO!</h2>
-<p class="win-subheading" id="fsWinSummary"></p>
-<div aria-label="Participantes com cartela completa" class="win-people" id="fsWinPeople"></div>
-<p class="win-context" id="fsWinContext"></p>
-<div class="win-buttons">
-<button class="win-btn win-btn-primary" id="fsWinClose" type="button">CONTINUAR SORTEIO</button>
-<button class="win-btn win-btn-secondary" id="fsWinResults" type="button">VER CLASSIFICAÇÃO</button>
-</div>
-</div>
-</div>
-</section>
-<!-- V8 — Gestão premium de upload, configuração da matriz e cartelas em tela cheia. -->
-<section aria-hidden="true" aria-label="Gerenciamento do Bingo em tela cheia" class="management-fullscreen" id="managementFullscreen">
-<div class="mg-shell">
-<header class="mg-header">
-<div class="mg-brand-group">
-<div aria-hidden="true" class="mg-brand-icon">▦</div>
-<div><div class="mg-eyebrow">BINGO INTELIGENTE · ESTÚDIO DE CONFIGURAÇÃO V9</div>
-<h2>Gerenciamento <span>em tela cheia</span></h2>
-<p>Prepare a atividade, configure a apresentação e confira as cartelas antes de projetar.</p></div>
-</div>
-<div class="mg-header-actions">
-<span class="mg-live" id="mgLiveStatus"><i></i> Sessão pronta</span>
-<button class="mg-exit" id="mgExit" type="button">✕ <span>SAIR DA TELA CHEIA</span></button>
-</div>
-</header>
-<div class="mg-navrow">
-<nav aria-label="Áreas de gerenciamento" class="mg-tabs">
-<button aria-selected="true" class="mg-tab active" data-mg-tab="matrix" id="mgTabMatrix" type="button">01 <span>MATRIZ &amp; SORTEIO</span></button>
-<button aria-selected="false" class="mg-tab" data-mg-tab="players" id="mgTabPlayers" type="button">02 <span>CARTELAS DOS ALUNOS</span></button>
-</nav>
-<div aria-label="Dados da sessão" class="mg-counters">
-<div><strong id="mgTotal">30</strong><small>pedras</small></div>
-<div><strong id="mgPlayers">0</strong><small>participantes</small></div>
-<div><strong id="mgDrawn">0</strong><small>sorteadas</small></div>
-</div>
-</div><nav aria-label="Etapas para preparar o bingo" class="mg-workflow"><button class="mg-workflow-step" data-v9-step="importar" type="button"><b>1</b><span>Importar</span></button><button class="mg-workflow-step" data-v9-step="configurar" type="button"><b>2</b><span>Configurar</span></button><button class="mg-workflow-step" data-v9-step="conferir" type="button"><b>3</b><span>Conferir</span></button><button class="mg-workflow-step" data-v9-step="iniciar" type="button"><b>4</b><span>Sorteio</span></button><button class="mg-workflow-step" data-v9-step="projetar" type="button"><b>5</b><span>Projetar</span></button></nav>
-<div aria-live="polite" class="mg-message" hidden="" id="mgMessage" role="status"></div>
-<div class="mg-tabpage" id="mgPageMatrix">
-<div class="mg-settings">
-<article class="mg-card">
-<div class="mg-card-heading"><span class="mg-step">01</span><div><h3>Importar matriz</h3><p>Fonte de dados do sorteio</p></div></div>
-<label class="mg-upload" for="mgMatrixFile" id="mgMatrixDrop"><span class="mg-upload-ico">⇧</span><strong>ESCOLHER PLANILHA</strong><small>Arraste um arquivo ou clique para importar</small><span>.XLSX · .XLSM · .CSV</span></label>
-<input accept=".xlsx,.xlsm,.csv,text/csv" hidden="" id="mgMatrixFile" type="file"/>
-<p class="mg-file-status" id="mgMatrixNote">Matriz inicial de demonstração · ainda sem arquivo importado</p>
-<div class="mg-info">Dicionário e Digitação no mesmo Excel: os códigos dos alunos são interpretados automaticamente. XLSM é lido sem executar macros.</div>
-<a class="mg-download" download="" href="modelos/Modelo_Bingo_Flexivel_V7.xlsx">↓ Baixar modelo flexível Excel</a>
-</article>
-<article class="mg-card">
-<div class="mg-card-heading"><span class="mg-step">02</span><div><h3>Formato da matriz</h3><p>Defina linhas, colunas e distribuição</p></div></div>
-<span class="mg-form-label">FORMATOS RÁPIDOS</span>
-<div class="mg-presets" id="mgMatrixPresets">
-<button class="mg-preset" data-mg-size="4x6" type="button">4 × 6</button>
-<button class="mg-preset" data-mg-size="5x5" type="button">5 × 5</button>
-<button class="mg-preset" data-mg-size="6x6" type="button">6 × 6</button>
-<button class="mg-preset" data-mg-size="5x6" type="button">5 × 6</button>
-<button class="mg-preset" data-mg-size="10x3" type="button">10 × 3</button>
-</div>
-<span class="mg-form-label">DIMENSÕES PERSONALIZADAS</span>
-<div class="mg-dimensions"><label>Linhas<input id="mgRows" inputmode="numeric" max="100" min="1" type="number" value="10"/></label><span>×</span><label>Colunas<input id="mgCols" inputmode="numeric" max="20" min="1" type="number" value="3"/></label></div>
-<label class="mg-toggle"><input checked="" id="mgAuto" type="checkbox"/><span>Ajustar linhas automaticamente</span></label>
-<p class="mg-inline-note" id="mgCapacityNote">A matriz se ajustará ao total de pedras.</p><p class="v9-capacity-warning" hidden="" id="mgMatrixCapacityWarning" role="status"></p>
-</article>
-<article class="mg-card">
-<div class="mg-card-heading"><span class="mg-step">03</span><div><h3>Como organizar as pedras do bingo?</h3><p>Defina primeiro o sorteio e depois onde as palavras vão aparecer.</p></div></div>
-<p class="mg-intro-guide">São <strong>duas escolhas diferentes</strong>: a ordem em que as pedras são sorteadas e a posição delas na cartela matriz.</p>
-<label class="mg-form-label mg-clear-label" for="mgDrawMode">1. COMO VOCÊ QUER SORTEAR?</label>
-<select aria-describedby="mgDrawExplain" class="mg-select" id="mgDrawMode"><option value="groups">Em sequência: as palavras do mesmo par ou trio</option><option value="individual">Uma por vez: qualquer pedra ainda não sorteada</option></select>
-<p aria-live="polite" class="mg-choice-explain" id="mgDrawExplain">Se sair Paraná, a próxima pedra será Curitiba. Para trios, também sai a terceira palavra antes de começar outro grupo.</p>
-<label class="mg-form-label mg-clear-label" for="mgLayoutMode">2. COMO AS PALAVRAS DEVEM APARECER NA MATRIZ?</label>
-<select aria-describedby="mgLayoutExplain" class="mg-select" id="mgLayoutMode"></select>
-<p aria-live="polite" class="mg-choice-explain" id="mgLayoutExplain">Você pode mostrar as palavras lado a lado ou espalhá-las. Isso muda só a aparência da matriz.</p>
-<button class="mg-secondary-button" hidden="" id="mgReshuffle" type="button">⤨ Misturar novamente as posições na matriz</button>
-<div aria-label="Exemplos de sorteio em sequência" class="mg-example">
-<span class="mg-example-heading">EXEMPLOS PARA ENTENDER</span>
-<div class="mg-example-pair"><span>Par de informações</span><strong>Paraná <b aria-hidden="true">→</b> Curitiba</strong></div>
-<div class="mg-example-pair"><span>Trio de informações</span><strong>pedir <b aria-hidden="true">→</b> peço <b aria-hidden="true">→</b> pedi</strong></div>
-</div>
-<p class="mg-final-note"><strong>Importante:</strong> mesmo quando as palavras aparecem misturadas na matriz, o sorteio em sequência continua seguindo o par ou trio da planilha. Misturar as posições <strong>não apaga os sorteios feitos</strong>.</p>
-</article>
-</div>
-<div class="mg-preview-pane">
-<div class="mg-preview-head"><div><span class="mg-preview-eyebrow">VISUALIZAÇÃO EM TEMPO REAL</span><h3>Prévia da cartela matriz</h3><p id="mgMatrixMeta">30 pedras</p></div><span class="mg-preview-badge" id="mgMatrixDimension">10 × 3</span></div>
-<div class="mg-legend"><span><i class="mg-dot blue"></i> Disponível</span><span><i class="mg-dot green"></i> Sorteada</span><span><i class="mg-dot yellow"></i> Última</span></div>
-<div class="mg-preview-scroll" id="mgMatrixScroll"><div class="mg-preview-grid" id="mgMatrixGrid"></div></div>
-<div class="mg-preview-foot"><span>As palavras se ajustam à largura de cada célula.</span><strong id="mgMatrixFooter">Pronto para configurar</strong></div>
-</div>
-</div>
-<div class="mg-tabpage" hidden="" id="mgPagePlayers">
-<div class="mg-settings">
-<article class="mg-card">
-<div class="mg-card-heading"><span class="mg-step">01</span><div><h3>Importar cartelas</h3><p>Participantes e códigos preenchidos</p></div></div>
-<label class="mg-upload" for="mgPlayersFile" id="mgPlayersDrop"><span class="mg-upload-ico">⇧</span><strong>CARREGAR CARTELAS</strong><small>Arraste um arquivo ou clique para importar</small><span>.XLSX · .XLSM · .CSV</span></label>
-<input accept=".xlsx,.xlsm,.csv,text/csv" hidden="" id="mgPlayersFile" type="file"/>
-<p class="mg-file-status" id="mgPlayersNote">Nenhuma planilha de participantes importada</p>
-<div class="mg-info">Se a matriz foi carregada por um Excel com aba Digitação, as cartelas já podem ter sido sincronizadas. Importar aqui substitui apenas a lista de alunos.</div>
-<button class="mg-download" id="mgDownloadCards" type="button">↓ Baixar modelo CSV de cartelas</button>
-</article>
-<article class="mg-card">
-<div class="mg-card-heading"><span class="mg-step">02</span><div><h3>Formato das cartelas</h3><p>Dimensionamento para consulta individual</p></div></div>
-<span class="mg-form-label">FORMATOS RÁPIDOS</span>
-<div class="mg-presets" id="mgCardPresets">
-<button class="mg-preset" data-mg-card-size="4x5" type="button">4 × 5</button>
-<button class="mg-preset" data-mg-card-size="4x6" type="button">4 × 6</button>
-<button class="mg-preset" data-mg-card-size="5x5" type="button">5 × 5</button>
-<button class="mg-preset" data-mg-card-size="6x6" type="button">6 × 6</button>
-</div>
-<span class="mg-form-label">DIMENSÕES PERSONALIZADAS</span>
-<div class="mg-dimensions"><label>Linhas<input id="mgCardRows" max="100" min="1" type="number" value="4"/></label><span>×</span><label>Colunas<input id="mgCardCols" max="20" min="1" type="number" value="5"/></label></div>
-<label class="mg-toggle"><input checked="" id="mgCardAuto" type="checkbox"/><span>Ajustar linhas automaticamente</span></label>
-<p class="mg-inline-note" id="mgCardCapacity">4 × 5 · 20 posições.</p><p class="v9-capacity-warning" hidden="" id="mgCardCapacityWarning" role="status"></p>
-</article>
-<article class="mg-card mg-help-card"><div class="mg-card-heading"><span class="mg-step">03</span><div><h3>Conferência automática</h3><p>Os resultados já estão conectados ao sorteio</p></div></div>
-<p>Ao sortear uma pedra, o Bingo confere todas as cartelas, atualiza as barras de progresso e identifica os vencedores e empates.</p>
-<div class="mg-help-metrics"><span title="Cartelas sem pedras desconhecidas"><b id="mgCardsValid">0</b> cartelas</span><span><b id="mgCardsWinners">0</b> concluídas</span></div>
-</article>
-</div>
-<div class="mg-preview-pane mg-players-preview">
-<div class="mg-preview-head"><div><span class="mg-preview-eyebrow">CONFERÊNCIA VISUAL</span><h3>Cartelas dos participantes</h3><p>Escolha um estudante para pré-visualizar sua cartela</p></div><span class="mg-preview-badge" id="mgCardsDimension">4 × 5</span></div>
-<div class="mg-students-layout">
-<div class="mg-students-listcol"><label class="mg-student-search">⌕ <input aria-label="Buscar estudante" id="mgStudentSearch" placeholder="Buscar estudante" type="search"/></label><div class="mg-students-list" id="mgStudentsList"><p class="mg-empty">Importe as cartelas para ver os estudantes.</p></div></div>
-<div class="mg-student-cardcol"><div class="mg-card-person-heading"><div><span class="mg-preview-eyebrow">CARTELA INDIVIDUAL</span><h4 id="mgStudentName">Nenhum participante</h4></div><strong id="mgStudentScore">—</strong></div><div class="mg-student-grid-scroll"><div class="mg-student-grid" id="mgStudentGrid"><p class="mg-empty">Aqui aparecerão as pedras da cartela selecionada.</p></div></div><p class="mg-student-footer" id="mgStudentFooter">Azul: disponível · Verde: sorteada · Amarelo: última sorteada.</p></div>
-</div>
-</div>
-</div>
-<footer class="mg-bottom"><span>As alterações são aplicadas automaticamente ao bingo e preservadas na sessão local.</span><button class="mg-done" id="mgDone" type="button">✓ FINALIZAR CONFIGURAÇÃO</button></footer>
-</div>
-</section>
-<footer class="page-footer">BINGO INTELIGENTE <span>•</span> A atividade funciona localmente no navegador. Os dados dos alunos não são enviados a servidores.</footer>
-<dialog aria-labelledby="dialogTitle" class="modal" id="playerDialog">
-<div class="modal-head"><div><p class="eyebrow">ACOMPANHAMENTO INDIVIDUAL</p><h2 id="dialogTitle">Cartela do participante</h2></div><button class="btn btn-icon" id="btnCloseDialog" title="Fechar">×</button></div>
-<div id="dialogBody"></div>
-</dialog>
-<!-- Aviso equivalente para o modo normal, fora do elemento de projeção. -->
-<div aria-labelledby="winHeading" aria-modal="true" class="win-notice" hidden="" id="winNotice" role="dialog">
-<div class="win-card" role="document">
-<span aria-hidden="true" class="win-spark">✦</span>
-<p class="win-eyebrow">CONQUISTA DESBLOQUEADA</p>
-<div aria-hidden="true" class="win-trophy">★</div>
-<h2 id="winHeading">BINGO!</h2>
-<p class="win-subheading" id="winSummary"></p>
-<div aria-label="Participantes com cartela completa" class="win-people" id="winPeople"></div>
-<p class="win-context" id="winContext"></p>
-<div class="win-buttons">
-<button class="win-btn win-btn-primary" id="winClose" type="button">CONTINUAR SORTEIO</button>
-<button class="win-btn win-btn-secondary" id="winResults" type="button">VER CLASSIFICAÇÃO</button>
-</div>
-</div>
-</div>
-<div aria-atomic="true" aria-live="assertive" class="sr-only" id="winAnnouncer"></div>
-<div aria-live="polite" class="toast" id="toast" role="status"></div>
-<script src="vendor/jszip.min.js"></script>
-<script src="logic.js"></script>
-<script src="app.js"></script>
-<script src="v9.js"></script></body>
+  <main class="dashboard">
+    <aside class="panel controls-panel">
+      <div class="section-title"><span class="num">01</span><h2>Painel de controle</h2></div>
+      <div class="panel-body">
+        <div class="field-group">
+          <div class="management-launch"><label class="field-label" for="matrixFile">Carregar matriz <small>(.xlsx, .xlsm ou .csv)</small></label><button type="button" id="btnManageMatrix" class="manage-launch-button" title="Gerenciar matriz em tela cheia">⛶ TELA CHEIA</button></div>
+          <label class="upload-zone" for="matrixFile"><span class="upload-icon">▦</span><strong>Selecionar planilha da matriz</strong><small>Importe XLSX ou XLSM: dicionário e cartelas no mesmo arquivo</small></label>
+          <input type="file" id="matrixFile" accept=".xlsx,.xlsm,.csv,text/csv" hidden>
+          <span class="file-note" id="matrixNote">Exemplo inicial: 10 movimentos + 20 representantes; ou carregue o modelo flexível</span>
+          <a class="btn btn-link" href="modelos/Modelo_Bingo_Flexivel_V7.xlsx" download>↓ Modelo flexível: 1, 2, 3 pedras ou números</a>
+          <p class="helper">Arquivos <strong>.xlsx</strong> e <strong>.xlsm</strong> são verificados pelo formato interno, não apenas pela extensão. O bingo lê dados e fórmulas armazenadas, mas nunca executa macros VBA.</p>
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="drawMode">Regra de sorteio</label>
+          <select id="drawMode" class="control-input"><option value="groups">Vinculado: 1º item + demais da linha</option><option value="individual">Individual: todas as pedras aleatórias</option></select>
+          <p class="helper">No modo vinculado, o 1º termo do par ou trio sai antes dos demais. Para bingo numérico ou uma palavra, use sorteio individual.</p>
+        </div>
+        <div class="field-group display-layout-group">
+          <label class="field-label" for="layoutMode">Organização visual das pedras na matriz</label>
+          <select id="layoutMode" class="control-input" aria-describedby="layoutModeHelp"></select>
+          <button class="btn btn-soft full-width" id="btnReshuffle" type="button" hidden>⤨ REEMBARALHAR MATRIZ</button>
+          <p class="helper" id="layoutModeHelp">A aparência muda, mas a sequência vinculada de sorteio é preservada.</p>
+        </div>
+        <div class="field-group">
+          <label class="field-label">Dimensões da matriz</label>
+          <div class="dimensions">
+            <label>Linhas<input type="number" id="gridRows" min="1" max="100" step="1" value="10"></label>
+            <span aria-hidden="true">×</span>
+            <label>Colunas<input type="number" id="gridCols" min="1" max="20" step="1" value="3"></label>
+          </div>
+          <label class="switch-row"><input type="checkbox" id="autoLayout" checked><span>Ajustar linhas ao total de pedras</span></label>
+          <p class="helper" id="layoutHint">10 linhas × 3 colunas · 30 posições</p>
+        </div>
+        <div class="field-group">
+          <button class="btn btn-soft full-width" id="btnManual" type="button">✎ Inserir pedras manualmente</button>
+          <div class="manual-box" id="manualBox" hidden>
+            <label class="field-label" for="manualText">Uma linha por grupo ou por pedra</label>
+            <textarea id="manualText" rows="6" placeholder="Barroco; Caravaggio; Rembrandt&#10;Cubismo; Picasso; Braque"></textarea>
+            <small>Separe os itens do mesmo grupo com ponto e vírgula (;) ou TAB.</small>
+            <button class="btn btn-primary full-width" id="btnApplyManual" type="button">Aplicar nova matriz</button>
+          </div>
+        </div>
+        <div class="draw-actions">
+          <button class="btn btn-primary btn-draw" id="btnDraw" type="button">✦ SORTEAR PEDRA</button>
+          <button class="btn btn-warning" id="btnRestart" type="button">↺ Reiniciar sorteios</button>
+        </div>
+        <div class="current-draw">
+          <small>PEDRA SORTEADA</small>
+          <strong id="currentStone" aria-live="polite">Aguardando o primeiro sorteio</strong>
+          <span id="queueMessage">Pronto para sortear o primeiro grupo</span>
+        </div>
+        <div class="history-top">
+          <h3>Histórico de pedras sorteadas</h3>
+          <span class="count-pill" id="historyCount">0</span>
+        </div>
+        <ol class="history" id="history" aria-label="Histórico de pedras"></ol>
+      </div>
+    </aside>
+
+    <section class="panel matrix-panel">
+      <div class="section-title matrix-title"><div class="title-inline"><span class="num">02</span><div><h2>Cartela matriz</h2><p>Acompanhe o sorteio em tempo real</p></div></div><button class="btn btn-ghost tiny" id="btnDownloadMatrix" type="button">↓ Exportar matriz CSV</button></div>
+      <div class="matrix-legends"><div><i class="dot dot-blue"></i> Disponível</div><div><i class="dot dot-green"></i> Sorteada</div><div><i class="dot dot-yellow"></i> Última sorteada</div></div>
+      <div class="matrix-scroll" id="matrixScroll">
+        <div class="matrix-grid" id="matrixGrid" aria-label="Cartela matriz"></div>
+      </div>
+      <div class="matrix-footer"><span id="matrixDetails">30 pedras • 10 grupos</span><span id="matrixOrderLabel">Grupos em sequência · sorteio independente da posição</span></div>
+    </section>
+
+    <aside class="panel players-panel">
+      <div class="section-title"><span class="num">03</span><h2>Cartelas dos alunos</h2></div>
+      <div class="panel-body">
+        <div class="field-group">
+          <div class="management-launch"><label class="field-label" for="playersFile">Upload das cartelas dos alunos</label><button type="button" id="btnManagePlayers" class="manage-launch-button" title="Gerenciar cartelas dos alunos em tela cheia">⛶ TELA CHEIA</button></div>
+          <label class="upload-zone upload-compact" for="playersFile"><span class="upload-icon">⇪</span><strong>Importar planilha de participantes</strong><small>Aceita XLSX e XLSM; macros não são executadas. Valida códigos 01–09</small></label>
+          <input type="file" id="playersFile" accept=".xlsx,.xlsm,.csv,text/csv" hidden>
+          <span class="file-note" id="playersNote">Nenhuma planilha carregada</span>
+          <button id="btnSample" class="btn btn-link" type="button">↓ Baixar modelo de cartelas CSV</button>
+        </div>
+        <div class="field-group card-layout-controls">
+          <label class="field-label">Dimensões das cartelas individuais</label>
+          <div class="dimensions">
+            <label>Linhas<input type="number" id="cardRows" min="1" max="100" step="1" value="4"></label>
+            <span aria-hidden="true">×</span>
+            <label>Colunas<input type="number" id="cardCols" min="1" max="20" step="1" value="5"></label>
+          </div>
+          <label class="switch-row"><input type="checkbox" id="cardAuto" checked><span>Ajustar linhas automaticamente</span></label>
+          <p class="helper" id="cardHint">4 linhas × 5 colunas · 20 posições</p>
+        </div>
+        <div class="player-heading"><h3>Classificação ao vivo</h3><span class="count-pill" id="playersCount">0 alunos</span></div>
+        <p class="helper ranking-help">Concluiu primeiro = 1º. Alunos que concluem no mesmo sorteio ficam empatados.</p>
+        <label class="search-box"><span>⌕</span><input id="playerSearch" placeholder="Buscar participante" aria-label="Buscar participante"></label>
+        <div class="players-list" id="playersList"><div class="empty-state">Importe a planilha para acompanhar cada cartela automaticamente.</div></div>
+        <div class="player-footer"><button class="btn btn-soft full-width" id="btnReport" type="button">↓ Baixar relatório de resultados CSV</button></div>
+      </div>
+    </aside>
+  </main>
+  <!-- Área de projeção: completamente independente do painel de configurações. -->
+  <section id="presentation" class="presentation" aria-label="Bingo em tela cheia">
+    <div class="presentation-shell">
+      <div class="presentation-actions">
+        <button class="fs-btn fs-btn-draw" id="fsDraw" type="button">✦ SORTEAR</button>
+        <button class="fs-btn fs-btn-overview" id="fsOverview" type="button">▤ PARTICIPANTES E HISTÓRICO</button>
+      </div>
+      <div class="fs-matrix-scroll" id="fsMatrixScroll">
+        <div class="matrix-grid fs-matrix-grid" id="fsMatrixGrid" aria-label="Cartela matriz projetada"></div>
+      </div>
+    </div>
+    <div class="fs-overlay" id="fsOverlay" hidden>
+      <div class="fs-overlay-panel">
+        <div class="fs-overlay-head">
+          <h2>Participantes e histórico</h2>
+          <button class="fs-close" id="fsCloseOverview" type="button" aria-label="Fechar acompanhamento">✕ Fechar</button>
+        </div>
+        <div class="fs-overview-grid" id="fsOverviewGrid">
+          <section class="fs-overview-col" aria-label="Progresso dos participantes">
+            <div class="fs-col-head"><h3>Progresso dos participantes</h3><span id="fsPlayersCount">0 participantes</span></div>
+            <div class="fs-list" id="fsPlayersList"></div>
+          </section>
+          <section class="fs-overview-col" aria-label="Histórico de sorteios">
+            <div class="fs-col-head"><h3>Pedras sorteadas</h3><span id="fsHistoryCount">0 pedras</span></div>
+            <div class="fs-list" id="fsHistoryList"></div>
+          </section>
+        </div>
+        <section class="fs-detail" id="fsDetail" hidden aria-label="Cartela do participante">
+          <div class="fs-detail-bar"><button class="fs-back" id="fsBackDetail" type="button">← Voltar à classificação</button><h3 id="fsDetailName"></h3><span id="fsDetailProgress"></span></div>
+          <div class="fs-detail-scroll"><div class="fs-detail-grid" id="fsDetailGrid"></div></div>
+        </section>
+      </div>
+    </div>
+    <!-- Aviso de vitória dentro do elemento em tela cheia (não encerra a projeção). -->
+    <div class="win-notice" id="fsWinNotice" role="dialog" aria-modal="true" aria-labelledby="fsWinHeading" hidden>
+      <div class="win-card" role="document">
+        <span class="win-spark" aria-hidden="true">✦</span>
+        <p class="win-eyebrow">CONQUISTA DESBLOQUEADA</p>
+        <div class="win-trophy" aria-hidden="true">★</div>
+        <h2 id="fsWinHeading">BINGO!</h2>
+        <p class="win-subheading" id="fsWinSummary"></p>
+        <div class="win-people" id="fsWinPeople" aria-label="Participantes com cartela completa"></div>
+        <p class="win-context" id="fsWinContext"></p>
+        <div class="win-buttons">
+          <button class="win-btn win-btn-primary" id="fsWinClose" type="button">CONTINUAR SORTEIO</button>
+          <button class="win-btn win-btn-secondary" id="fsWinResults" type="button">VER CLASSIFICAÇÃO</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- V8 — Gestão premium de upload, configuração da matriz e cartelas em tela cheia. -->
+  <section id="managementFullscreen" class="management-fullscreen" aria-label="Gerenciamento do Bingo em tela cheia" aria-hidden="true">
+    <div class="mg-shell">
+      <header class="mg-header">
+        <div class="mg-brand-group">
+          <div class="mg-brand-icon" aria-hidden="true">▦</div>
+          <div><div class="mg-eyebrow">BINGO INTELIGENTE <span>·</span> ESTÚDIO DE CONFIGURAÇÃO V8</div>
+          <h2>Gerenciamento <span>em tela cheia</span></h2>
+          <p>Prepare a atividade, configure a apresentação e confira as cartelas antes de projetar.</p></div>
+        </div>
+        <div class="mg-header-actions">
+          <span class="mg-live" id="mgLiveStatus"><i></i> Sessão pronta</span>
+          <button type="button" class="mg-exit" id="mgExit">✕ <span>SAIR DA TELA CHEIA</span></button>
+        </div>
+      </header>
+      <div class="mg-navrow">
+        <nav class="mg-tabs" aria-label="Áreas de gerenciamento">
+          <button type="button" class="mg-tab active" id="mgTabMatrix" data-mg-tab="matrix" aria-selected="true">01 <span>MATRIZ &amp; SORTEIO</span></button>
+          <button type="button" class="mg-tab" id="mgTabPlayers" data-mg-tab="players" aria-selected="false">02 <span>CARTELAS DOS ALUNOS</span></button>
+        </nav>
+        <div class="mg-counters" aria-label="Dados da sessão">
+          <div><strong id="mgTotal">30</strong><small>pedras</small></div>
+          <div><strong id="mgPlayers">0</strong><small>participantes</small></div>
+          <div><strong id="mgDrawn">0</strong><small>sorteadas</small></div>
+        </div>
+      </div>
+      <div class="mg-message" id="mgMessage" role="status" aria-live="polite" hidden></div>
+
+      <div class="mg-tabpage" id="mgPageMatrix">
+        <div class="mg-settings">
+          <article class="mg-card">
+            <div class="mg-card-heading"><span class="mg-step">01</span><div><h3>Importar matriz</h3><p>Fonte de dados do sorteio</p></div></div>
+            <label class="mg-upload" id="mgMatrixDrop" for="mgMatrixFile"><span class="mg-upload-ico">⇧</span><strong>ESCOLHER PLANILHA</strong><small>Arraste um arquivo ou clique para importar</small><span>.XLSX · .XLSM · .CSV</span></label>
+            <input type="file" id="mgMatrixFile" accept=".xlsx,.xlsm,.csv,text/csv" hidden>
+            <p class="mg-file-status" id="mgMatrixNote">Matriz inicial de demonstração · ainda sem arquivo importado</p>
+            <div class="mg-info">Dicionário e Digitação no mesmo Excel: os códigos dos alunos são interpretados automaticamente. XLSM é lido sem executar macros.</div>
+            <a class="mg-download" href="modelos/Modelo_Bingo_Flexivel_V7.xlsx" download>↓ Baixar modelo flexível Excel</a>
+          </article>
+          <article class="mg-card">
+            <div class="mg-card-heading"><span class="mg-step">02</span><div><h3>Formato da matriz</h3><p>Defina linhas, colunas e distribuição</p></div></div>
+            <span class="mg-form-label">FORMATOS RÁPIDOS</span>
+            <div class="mg-presets" id="mgMatrixPresets">
+              <button type="button" class="mg-preset" data-mg-size="4x6">4 × 6</button>
+              <button type="button" class="mg-preset" data-mg-size="5x5">5 × 5</button>
+              <button type="button" class="mg-preset" data-mg-size="6x6">6 × 6</button>
+              <button type="button" class="mg-preset" data-mg-size="5x6">5 × 6</button>
+              <button type="button" class="mg-preset" data-mg-size="10x3">10 × 3</button>
+            </div>
+            <span class="mg-form-label">DIMENSÕES PERSONALIZADAS</span>
+            <div class="mg-dimensions"><label>Linhas<input id="mgRows" type="number" min="1" max="100" value="10" inputmode="numeric"></label><span>×</span><label>Colunas<input id="mgCols" type="number" min="1" max="20" value="3" inputmode="numeric"></label></div>
+            <label class="mg-toggle"><input id="mgAuto" type="checkbox" checked><span>Ajustar linhas automaticamente</span></label>
+            <p class="mg-inline-note" id="mgCapacityNote">A matriz se ajustará ao total de pedras.</p>
+          </article>
+          <article class="mg-card">
+            <div class="mg-card-heading"><span class="mg-step">03</span><div><h3>Como organizar as pedras do bingo?</h3><p>Defina primeiro o sorteio e depois onde as palavras vão aparecer.</p></div></div>
+            <p class="mg-intro-guide">São <strong>duas escolhas diferentes</strong>: a ordem em que as pedras são sorteadas e a posição delas na cartela matriz.</p>
+            <label class="mg-form-label mg-clear-label" for="mgDrawMode">1. COMO VOCÊ QUER SORTEAR?</label>
+            <select id="mgDrawMode" class="mg-select" aria-describedby="mgDrawExplain"><option value="groups">Em sequência: as palavras do mesmo par ou trio</option><option value="individual">Uma por vez: qualquer pedra ainda não sorteada</option></select>
+            <p class="mg-choice-explain" id="mgDrawExplain" aria-live="polite">Se sair Paraná, a próxima pedra será Curitiba. Para trios, também sai a terceira palavra antes de começar outro grupo.</p>
+            <label class="mg-form-label mg-clear-label" for="mgLayoutMode">2. COMO AS PALAVRAS DEVEM APARECER NA MATRIZ?</label>
+            <select id="mgLayoutMode" class="mg-select" aria-describedby="mgLayoutExplain"></select>
+            <p class="mg-choice-explain" id="mgLayoutExplain" aria-live="polite">Você pode mostrar as palavras lado a lado ou espalhá-las. Isso muda só a aparência da matriz.</p>
+            <button type="button" id="mgReshuffle" class="mg-secondary-button" hidden>⤨ Misturar novamente as posições na matriz</button>
+            <div class="mg-example" aria-label="Exemplos de sorteio em sequência">
+              <span class="mg-example-heading">EXEMPLOS PARA ENTENDER</span>
+              <div class="mg-example-pair"><span>Par de informações</span><strong>Paraná <b aria-hidden="true">→</b> Curitiba</strong></div>
+              <div class="mg-example-pair"><span>Trio de informações</span><strong>pedir <b aria-hidden="true">→</b> peço <b aria-hidden="true">→</b> pedi</strong></div>
+            </div>
+            <p class="mg-final-note"><strong>Importante:</strong> mesmo quando as palavras aparecem misturadas na matriz, o sorteio em sequência continua seguindo o par ou trio da planilha. Misturar as posições <strong>não apaga os sorteios feitos</strong>.</p>
+          </article>
+        </div>
+        <div class="mg-preview-pane">
+          <div class="mg-preview-head"><div><span class="mg-preview-eyebrow">VISUALIZAÇÃO EM TEMPO REAL</span><h3>Prévia da cartela matriz</h3><p id="mgMatrixMeta">30 pedras</p></div><span class="mg-preview-badge" id="mgMatrixDimension">10 × 3</span></div>
+          <div class="mg-legend"><span><i class="mg-dot blue"></i> Disponível</span><span><i class="mg-dot green"></i> Sorteada</span><span><i class="mg-dot yellow"></i> Última</span></div>
+          <div class="mg-preview-scroll" id="mgMatrixScroll"><div class="mg-preview-grid" id="mgMatrixGrid"></div></div>
+          <div class="mg-preview-foot"><span>As palavras se ajustam à largura de cada célula.</span><strong id="mgMatrixFooter">Pronto para configurar</strong></div>
+        </div>
+      </div>
+
+      <div class="mg-tabpage" id="mgPagePlayers" hidden>
+        <div class="mg-settings">
+          <article class="mg-card">
+            <div class="mg-card-heading"><span class="mg-step">01</span><div><h3>Importar cartelas</h3><p>Participantes e códigos preenchidos</p></div></div>
+            <label class="mg-upload" id="mgPlayersDrop" for="mgPlayersFile"><span class="mg-upload-ico">⇧</span><strong>CARREGAR CARTELAS</strong><small>Arraste um arquivo ou clique para importar</small><span>.XLSX · .XLSM · .CSV</span></label>
+            <input type="file" id="mgPlayersFile" accept=".xlsx,.xlsm,.csv,text/csv" hidden>
+            <p class="mg-file-status" id="mgPlayersNote">Nenhuma planilha de participantes importada</p>
+            <div class="mg-info">Se a matriz foi carregada por um Excel com aba Digitação, as cartelas já podem ter sido sincronizadas. Importar aqui substitui apenas a lista de alunos.</div>
+            <button type="button" class="mg-download" id="mgDownloadCards">↓ Baixar modelo CSV de cartelas</button>
+          </article>
+          <article class="mg-card">
+            <div class="mg-card-heading"><span class="mg-step">02</span><div><h3>Formato das cartelas</h3><p>Dimensionamento para consulta individual</p></div></div>
+            <span class="mg-form-label">FORMATOS RÁPIDOS</span>
+            <div class="mg-presets" id="mgCardPresets">
+              <button type="button" class="mg-preset" data-mg-card-size="4x5">4 × 5</button>
+              <button type="button" class="mg-preset" data-mg-card-size="4x6">4 × 6</button>
+              <button type="button" class="mg-preset" data-mg-card-size="5x5">5 × 5</button>
+              <button type="button" class="mg-preset" data-mg-card-size="6x6">6 × 6</button>
+            </div>
+            <span class="mg-form-label">DIMENSÕES PERSONALIZADAS</span>
+            <div class="mg-dimensions"><label>Linhas<input type="number" id="mgCardRows" min="1" max="100" value="4"></label><span>×</span><label>Colunas<input type="number" id="mgCardCols" min="1" max="20" value="5"></label></div>
+            <label class="mg-toggle"><input type="checkbox" id="mgCardAuto" checked><span>Ajustar linhas automaticamente</span></label>
+            <p class="mg-inline-note" id="mgCardCapacity">4 × 5 · 20 posições.</p>
+          </article>
+          <article class="mg-card mg-help-card"><div class="mg-card-heading"><span class="mg-step">03</span><div><h3>Conferência automática</h3><p>Os resultados já estão conectados ao sorteio</p></div></div>
+            <p>Ao sortear uma pedra, o Bingo confere todas as cartelas, atualiza as barras de progresso e identifica os vencedores e empates.</p>
+            <div class="mg-help-metrics"><span><b id="mgCardsValid">0</b> cartelas</span><span><b id="mgCardsWinners">0</b> concluídas</span></div>
+          </article>
+        </div>
+        <div class="mg-preview-pane mg-players-preview">
+          <div class="mg-preview-head"><div><span class="mg-preview-eyebrow">CONFERÊNCIA VISUAL</span><h3>Cartelas dos participantes</h3><p>Escolha um estudante para pré-visualizar sua cartela</p></div><span class="mg-preview-badge" id="mgCardsDimension">4 × 5</span></div>
+          <div class="mg-students-layout">
+            <div class="mg-students-listcol"><label class="mg-student-search">⌕ <input id="mgStudentSearch" type="search" placeholder="Buscar estudante" aria-label="Buscar estudante"></label><div class="mg-students-list" id="mgStudentsList"><p class="mg-empty">Importe as cartelas para ver os estudantes.</p></div></div>
+            <div class="mg-student-cardcol"><div class="mg-card-person-heading"><div><span class="mg-preview-eyebrow">CARTELA INDIVIDUAL</span><h4 id="mgStudentName">Nenhum participante</h4></div><strong id="mgStudentScore">—</strong></div><div class="mg-student-grid-scroll"><div class="mg-student-grid" id="mgStudentGrid"><p class="mg-empty">Aqui aparecerão as pedras da cartela selecionada.</p></div></div><p class="mg-student-footer" id="mgStudentFooter">Azul: disponível · Verde: sorteada · Amarelo: última sorteada.</p></div>
+          </div>
+        </div>
+      </div>
+      <footer class="mg-bottom"><span>As alterações são aplicadas automaticamente ao bingo e preservadas na sessão local.</span><button type="button" class="mg-done" id="mgDone">✓ FINALIZAR CONFIGURAÇÃO</button></footer>
+    </div>
+  </section>
+
+  <footer class="page-footer">BINGO INTELIGENTE <span>•</span> A atividade funciona localmente no navegador. Os dados dos alunos não são enviados a servidores.</footer>
+
+  <dialog class="modal" id="playerDialog" aria-labelledby="dialogTitle">
+    <div class="modal-head"><div><p class="eyebrow">ACOMPANHAMENTO INDIVIDUAL</p><h2 id="dialogTitle">Cartela do participante</h2></div><button class="btn btn-icon" id="btnCloseDialog" title="Fechar">×</button></div>
+    <div id="dialogBody"></div>
+  </dialog>
+  <!-- Aviso equivalente para o modo normal, fora do elemento de projeção. -->
+  <div class="win-notice" id="winNotice" role="dialog" aria-modal="true" aria-labelledby="winHeading" hidden>
+    <div class="win-card" role="document">
+      <span class="win-spark" aria-hidden="true">✦</span>
+      <p class="win-eyebrow">CONQUISTA DESBLOQUEADA</p>
+      <div class="win-trophy" aria-hidden="true">★</div>
+      <h2 id="winHeading">BINGO!</h2>
+      <p class="win-subheading" id="winSummary"></p>
+      <div class="win-people" id="winPeople" aria-label="Participantes com cartela completa"></div>
+      <p class="win-context" id="winContext"></p>
+      <div class="win-buttons">
+        <button class="win-btn win-btn-primary" id="winClose" type="button">CONTINUAR SORTEIO</button>
+        <button class="win-btn win-btn-secondary" id="winResults" type="button">VER CLASSIFICAÇÃO</button>
+      </div>
+    </div>
+  </div>
+  <div class="sr-only" id="winAnnouncer" aria-live="assertive" aria-atomic="true"></div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="vendor/jszip.min.js"></script>
+  <script src="logic.js"></script>
+  <script src="app.js"></script>
+</body>
 </html>

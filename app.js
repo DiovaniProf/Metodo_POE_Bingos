@@ -128,20 +128,16 @@ function renderMatrix(){
  requestAnimationFrame(fitStoneText);
 }
 function estimateLines(ctx,text,maxWidth){
- // Quebra somente ENTRE palavras. Nunca divide Curitiba ou Rondônia no meio.
- const words=String(text||'').split(/\s+/).filter(Boolean);let lines=1,line='';
- if(!words.length)return 1;
+ // Simula a quebra natural de palavras; palavras muito compridas também quebram.
+ const words=text.split(/\s+/).filter(Boolean);let lines=1,line='';
  for(const word of words){
   const trial=line?line+' '+word:word;
   if(ctx.measureText(trial).width<=maxWidth){line=trial;continue}
   if(line){lines++;line=''}
-  // Palavra isolada permanece inteira; a fonte é reduzida pelo ajuste responsivo.
-  line=word;
+  if(ctx.measureText(word).width<=maxWidth){line=word;continue}
+  let frag='';for(const ch of word){const next=frag+ch;if(ctx.measureText(next).width>maxWidth&&frag){lines++;frag=ch}else frag=next}line=frag;
  }
  return lines;
-}
-function fitsLongestWord(ctx,text,width){
- return String(text||'').split(/\s+/).filter(Boolean).every(w=>ctx.measureText(w).width<=width+1);
 }
 const measureCanvas=document.createElement('canvas');const measure=measureCanvas.getContext('2d');
 function fitStoneText(){
@@ -164,10 +160,10 @@ function fitStoneText(){
    const t=cell.querySelector('.stone-label');if(!t)return;
    const width=Math.max(cell.clientWidth-(projection?20:14),15);
    const height=Math.max(cell.clientHeight-(projection?15:20),16);
-   let lo=projection?7:7,hi=projection?Math.min(46,Math.round(width/5)+12):Math.min(22,Math.round(width/6)+9);
+   let lo=projection?10:9,hi=projection?Math.min(46,Math.round(width/5)+12):Math.min(22,Math.round(width/6)+9);
    while(lo<hi){const mid=Math.ceil((lo+hi)/2);measure.font=`800 ${mid}px system-ui`;
     const lines=estimateLines(measure,t.textContent,width);
-    if(lines*mid*1.12<=height&&fitsLongestWord(measure,t.textContent,width))lo=mid;else hi=mid-1;
+    if(lines*mid*1.12<=height)lo=mid;else hi=mid-1;
    }
    t.style.fontSize=lo+'px';
   });
@@ -247,13 +243,13 @@ function fitFullscreenDetailText(){
  if(!measure)return;
  $('fsDetailGrid').querySelectorAll('.fs-detail-stone:not(.is-empty)').forEach(el=>{
   const width=Math.max(20,el.clientWidth-20),height=Math.max(18,el.clientHeight-16);
-  let lo=7,hi=Math.min(29,Math.round(width/5)+11);
+  let lo=10,hi=Math.min(29,Math.round(width/5)+11);
   // Evita deixar a última letra isolada quando um único termo couber com fonte menor.
   if(!/\s/.test(el.textContent.trim())){
    while(hi>lo){measure.font=`800 ${hi}px system-ui`;if(measure.measureText(el.textContent).width<=width)break;hi--;}
   }
   while(lo<hi){const mid=Math.ceil((lo+hi)/2);measure.font=`800 ${mid}px system-ui`;
-   if(estimateLines(measure,el.textContent,width)*mid*1.12<=height&&fitsLongestWord(measure,el.textContent,width))lo=mid;
+   if(estimateLines(measure,el.textContent,width)*mid*1.12<=height)lo=mid;
    else hi=mid-1;
   }
   el.style.fontSize=lo+'px';
@@ -403,9 +399,9 @@ function fitDetailText(){
   measure.font='750 10px system-ui';
   el.style.minHeight=Math.max(58,Math.ceil(estimateLines(measure,el.textContent,width)*11+18))+'px';
   const height=el.clientHeight-17;
-  let lo=7,hi=15;
+  let lo=9,hi=15;
   while(lo<hi){const mid=Math.ceil((lo+hi)/2);measure.font=`750 ${mid}px system-ui`;
-   if(estimateLines(measure,el.textContent,width)*mid*1.15<=height&&fitsLongestWord(measure,el.textContent,width))lo=mid;else hi=mid-1;
+   if(estimateLines(measure,el.textContent,width)*mid*1.15<=height)lo=mid;else hi=mid-1;
   }
   el.style.fontSize=lo+'px';
  });
@@ -454,13 +450,10 @@ function renderManagement(scores){
  $('mgTotal').textContent=state.items.length;
  $('mgPlayers').textContent=state.players.length;
  $('mgDrawn').textContent=state.draws.length;
- $('mgCardsValid').textContent=s.filter(p=>!p.unknown.length).length;
+ $('mgCardsValid').textContent=state.players.length;
  $('mgCardsWinners').textContent=s.filter(p=>p.complete).length;
  $('mgLiveStatus').innerHTML='<i></i> Sessão sincronizada';
  $('mgMatrixNote').textContent=$('matrixNote').textContent;
- if(state.players.length && !$('playersNote').textContent.startsWith('✓')){
-  $('playersNote').textContent=`✓ ${state.players.length} cartelas carregadas e sincronizadas com a matriz`;
- }
  $('mgPlayersNote').textContent=$('playersNote').textContent;
  $('mgRows').value=state.gridRows;$('mgCols').value=state.gridCols;$('mgAuto').checked=state.autoLayout;
  $('mgCardRows').value=state.cardRows;$('mgCardCols').value=state.cardCols;$('mgCardAuto').checked=state.cardAuto;
@@ -532,9 +525,9 @@ function fitManagementText(){
    const label=el.childNodes.length===2?el.childNodes[1]?.textContent:el.textContent;
    if(!label)return;
    const width=Math.max(20,el.clientWidth-12),height=Math.max(27,el.clientHeight-15);
-   let lo=7,hi=Math.min(19,Math.round(width/5)+5);
+   let lo=9,hi=Math.min(19,Math.round(width/5)+5);
    while(lo<hi){const mid=Math.ceil((lo+hi)/2);measure.font=`800 ${mid}px system-ui`;
-    if(estimateLines(measure,label,width)*mid*1.13<=height&&fitsLongestWord(measure,label,width))lo=mid;else hi=mid-1;
+    if(estimateLines(measure,label,width)*mid*1.13<=height)lo=mid;else hi=mid-1;
    }
    el.style.fontSize=lo+'px';
   });
