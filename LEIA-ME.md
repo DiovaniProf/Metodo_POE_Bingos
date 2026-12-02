@@ -1,77 +1,49 @@
-# Bingo Inteligente V8.1 — Organização das pedras em linguagem didática
+# Bingo Inteligente V7.0 — Importação XLSX e XLSM
 
-Nesta atualização, a etapa 03 do Estúdio de Matriz foi reescrita com duas perguntas: **como sortear?** e **como mostrar na matriz?**.
+## Novidade
 
-- Explicações atualizadas automaticamente conforme a modalidade selecionada;
-- Exemplos visíveis de par (Paraná → Curitiba) e trio (pedir → peço → pedi);
-- Opções para visualizar pares/trios juntos, parcialmente juntos ou espalhados;
-- Esclarecimento de que a aparência não altera a ordem do sorteio, os registros anteriores ou as cartelas.
+O aplicativo reconhece e importa arquivos Excel nos formatos **.xlsx** e **.xlsm**, além de **.csv**.
 
-Esta atualização é apenas de linguagem e apresentação: a lógica de sorteios, importação Excel, placar, ranking e projeção é a mesma da V8.
+- A importação verifica a assinatura de um arquivo Excel OOXML, os XMLs internos, o tipo real de pasta de trabalho e a extensão; trocar apenas o nome de `.xlsx` para `.xlsm` **não** transforma o arquivo.
+- Arquivos sem estrutura válida ou com extensão incompatível são recusados **sem apagar a sessão atual**.
+- O aplicativo lê as abas **Dicionario** e **Digitacao** do mesmo Excel, mantendo a conversão dos códigos (01–09) em uma, duas ou três pedras.
+- No formato XLSM, o código JavaScript lê apenas as planilhas. **Macros VBA não são executadas nem aproveitadas**.
+- O antigo formato **.xls** não é aceito.
 
-# Bingo Inteligente V8.0 — Estúdio de gerenciamento em tela cheia
+## Arquivos incluídos
 
-## Novidade da versão 8
+- `index.html`, `app.js`, `logic.js` e os arquivos CSS da aplicação, além da biblioteca JSZip local.
+- `modelos/Modelo_Bingo_Flexivel_V7.xlsx`: modelo vazio para preencher (15 pares de estados/capitais).
+- `modelos/Exemplo_Bingo_V7_Preenchido.xlsx`: exemplo com 2 participantes e 10 códigos por cartela.
+- `modelos/Exemplo_Bingo_V7_Sem_Macros.xlsm`: **exemplo verdadeiro de pacote XLSM** sem código VBA, para testar a importação desse formato.
+- Os modelos anteriores de trios, palavras, números e jogos variados, preservados para compatibilidade.
 
-Dois novos botões **⛶ TELA CHEIA** foram incluídos no painel principal:
+## Como importar
 
-1. No painel **Carregar matriz**, abre o gerenciamento da matriz e do sorteio.
-2. No painel **Cartelas dos alunos**, abre o gerenciamento das cartelas dos participantes.
+1. Edite a planilha e digite os códigos nas colunas da aba **Digitacao**, sempre com zero à esquerda quando necessário: `01` até `09`.
+2. Salve como **.xlsx** ou, no Microsoft Excel, como **.xlsm** se precisar desse tipo de arquivo.
+3. Abra `index.html` no navegador.
+4. Em **Carregar matriz**, escolha o arquivo preenchido. O sistema lê a matriz e as cartelas conjuntamente.
+5. O painel mostra o formato validado e a quantidade de pedras/participantes importados.
 
-Ambos usam o mesmo estúdio com duas abas **Matriz & Sorteio** e **Cartelas dos Alunos**. A tela cheia de **projeção do sorteio** já existente na V7 permanece separada e preservada.
+## Sobre o aviso “Converter para tabela” do Google Planilhas
 
-### Aba Matriz & Sorteio
+O aviso flutuante é uma **sugestão da interface do Google Planilhas**, não um objeto da pasta de trabalho. Não pode ser removido permanentemente mediante a edição do arquivo `.xlsx` ou `.xlsm`. Para desativar a sugestão no Google Planilhas, acesse:
 
-- Importação de matriz nos formatos **XLSX, XLSM e CSV**, por seleção ou arrastando o arquivo.
-- Seleção rápida dos formatos **4×6, 5×5, 6×6, 5×6 e 10×3**; campos para linhas e colunas personalizados.
-- Ajuste automático de linhas, pré-visualização simultânea e exibição do total de posições e pedras.
-- Modo de sorteio vinculado (pares/trios) ou individual; apresentação das pedras em sequência, duas juntas ou embaralhadas, conforme o dicionário.
-- Controle para reembaralhar a posição visual sem modificar a sequência do sorteio.
-- Link para baixar o modelo Excel do dicionário e das cartelas.
+**Ferramentas → Controles de sugestão → desmarque “Ativar sugestões de tabela”.**
 
-**Capacidade e segurança:** uma grade 4×6 tem 24 posições. Se houver mais pedras que posições ou espaços adicionais necessários para manter grupos juntos, o aplicativo amplia as linhas. Nenhuma pedra é descartada para caber na grade escolhida.
-
-### Aba Cartelas dos Alunos
-
-- Importação das cartelas em **XLSX, XLSM e CSV**, também por seleção ou arrastando.
-- Leitura integrada das abas Dicionário e Digitação quando o arquivo da matriz é um Excel flexível preenchido.
-- Formatos rápidos **4×5, 4×6, 5×5 e 6×6**, ou linhas/colunas personalizadas para as cartelas individuais.
-- Lista pesquisável de estudantes; clique no nome para ver as pedras da cartela e o progresso, com cores de sorteio e avisos sobre palavras ausentes na matriz.
-- Modelo CSV para o cadastro de alunos.
-
-## Como executar
-
-1. Extraia os arquivos do ZIP **sem alterar a estrutura** de pastas `vendor/` e `modelos/`.
-2. Abra `index.html` no navegador Chrome ou Edge.
-3. No painel de controle à esquerda, clique em **⛶ TELA CHEIA** ao lado do upload da matriz.
-4. Envie a planilha, escolha o tamanho e a organização do bingo e examine a prévia.
-5. Clique na aba **CARTELAS DOS ALUNOS** (ou feche e use o botão de tela cheia do painel dos alunos) e envie as cartelas.
-6. Clique em **FINALIZAR CONFIGURAÇÃO**; use o botão de tela cheia geral do cabeçalho para projetar o sorteio, como na V7.
-
-O arquivo `Bingo_Inteligente_V8_Abrir_No_Navegador.html` disponibilizado separadamente é uma alternativa compactada em **um único HTML**, com CSS, JavaScript e biblioteca Excel embutidos. Ele é apropriado para abrir localmente, sem depender dos outros arquivos. O modelo principal para download também está incorporado.
+Não é preciso transformar as áreas de dados em tabela para o Bingo funcionar. A aba **Orientacoes** do modelo V7 contém essas orientações.
 
 ## Recursos preservados
 
-- Sorteio individual ou vinculado com códigos que representam 1, 2 ou 3 pedras.
-- Matrizes de números, palavras, estados/capitais, conjugação de verbos etc.
-- Projeção com botão Sortear, matriz e Participantes e Histórico.
-- Histórico, barras de progresso, ranking, empates e avisos automáticos dos vencedores.
-- Exportação/importação de sessão em JSON e relatórios de resultados CSV.
-- Compatibilidade com XLSX e XLSM (os dados são lidos, mas macros VBA nunca são executadas), além de CSV (uma tabela por arquivo).
+- Organização visual de pares e trios juntos, parcialmente juntos ou embaralhados, sem alterar a ordem de sorteio.
+- Sorteio aleatório de grupos e ordem vinculada dos elementos de cada grupo.
+- Conferência automática de cartelas, classificação e barras de progresso, empates e avisos de vitória.
+- Tela cheia com SORTEAR, matriz e botão de participantes/histórico.
+- Exportação da sessão em JSON e relatórios em CSV.
 
-## Compatibilidade
+## Limites e cuidados
 
-- XLSX e XLSM: podem armazenar Dicionário e Digitação no mesmo arquivo.
-- CSV: uma tabela por arquivo; a estrutura de várias abas não é preservada.
-- XLS legado: não suportado.
-- Toda a interface roda localmente no navegador. Os arquivos não são enviados a servidores.
-
-## Testes da versão 8
-
-Validados em navegador Chromium:
-- Os dois novos botões e as duas abas de gerenciamento em tela cheia;
-- Formatos de matriz e cartelas, inclusive o ajuste automático de uma escolha 4×6 para 5×6 quando a matriz possui 30 pedras;
-- Upload XLSX com 30 pedras e 2 cartelas sincronizadas e upload XLSM;
-- Consulta de participantes e alteração do tamanho das cartelas;
-- Preservação do histórico durante o gerenciamento e manutenção da tela de sorteio da V7;
-- Nenhum erro JavaScript durante os cenários exercitados.
+- Importação local no navegador, sem conexão com banco de dados e sem execução de macros.
+- Arquivos Excel de até 25 MB.
+- O exemplo `.xlsm` foi preparado sem VBA: ele demonstra a leitura de um pacote macro-habilitado, mas não testa a execução de macros, que não é uma função do Bingo.
