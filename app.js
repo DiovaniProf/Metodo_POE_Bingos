@@ -8,7 +8,12 @@ let state={sourceRows:initialRows,mode:'groups',items:L.defaultItems(),draws:[],
 let saved=false;
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 let toastTimer;
-function notify(message,error=false){const e=$('toast');e.textContent=message;e.className='toast on'+(error?' error':'');clearTimeout(toastTimer);toastTimer=setTimeout(()=>e.className='toast',4500)}
+function notify(message,error=false){
+ const e=$('toast');e.textContent=message;e.className='toast on'+(error?' error':'');clearTimeout(toastTimer);toastTimer=setTimeout(()=>e.className='toast',4500);
+ if(typeof managementOpen==='function'&&managementOpen()){
+  const msg=$('mgMessage');msg.hidden=false;msg.textContent=message;msg.className='mg-message'+(error?' is-error':'');
+ }
+}
 function save(){try{localStorage.setItem(STORAGE_KEY,JSON.stringify(state));saved=true;$('saveStatus').textContent='Salvo neste navegador'}catch(e){$('saveStatus').textContent='Sem gravação local disponível';saved=false}}
 function validateState(input){
  if(!input||!Array.isArray(input.sourceRows)||!Array.isArray(input.draws)||!Array.isArray(input.players))throw new Error('Arquivo de sessão inválido.');
@@ -94,6 +99,7 @@ function render(){
  else next=state.mode==='groups'?'Próximo sorteio inicia um novo grupo aleatório':'Próxima pedra será escolhida aleatoriamente';
  $('queueMessage').textContent=next;
  renderMatrix();renderHistory();renderPlayers(s);renderFullscreenOverview(s);
+ renderManagement(s);
  save();
 }
 function renderMatrix(){
@@ -277,9 +283,14 @@ async function uploadMatrix(file){try{
  const tentativeItems=flex?flex.items:L.groupsToItems(rows,suggestedMode);
  const coded=flex?flex.players:(L.hasCodedCards(sheets)?L.parsePlayers(sheets,tentativeItems):null);
  if(changeMatrix(rows,suggestedMode)){
-  if(coded!==null){state.players=coded;render();}
+  if(coded!==null){
+   state.players=coded;
+   $('playersNote').textContent=`✓ ${coded.length} cartelas sincronizadas pelo arquivo da matriz`;
+   render();
+  }
   $('matrixNote').textContent=`✓ ${file.name} · ${state.items.length} pedras · formato validado${/\.xlsm$/i.test(file.name)?' · macros não executadas':''}`;
   notify(`Matriz importada: ${state.items.length} pedras.${coded!==null?' '+coded.length+' cartelas sincronizadas.':''}`);
+  renderManagement();
  }
 }catch(e){notify(e.message,true)}finally{$('matrixFile').value=''}}
 async function uploadPlayers(file){try{
@@ -291,6 +302,7 @@ async function uploadPlayers(file){try{
  const wrong=players.flatMap(p=>p.items.filter(i=>!keys.has(L.normalize(i))));
  $('playersNote').textContent=`✓ ${file.name} · ${players.length} participantes · formato validado${/\.xlsm$/i.test(file.name)?' · macros não executadas':''}`;
  notify(`Importadas ${players.length} cartelas.${wrong.length?' Atenção: '+wrong.length+' ocorrências de pedras fora da matriz.':''}`,wrong.length>0);
+ renderManagement();
 }catch(e){notify(e.message,true)}finally{$('playersFile').value=''}}
 // V3: só anuncia as cartelas completadas NESTA pedra. Empates entram no mesmo aviso.
 function announceWinners(winners){
@@ -394,7 +406,179 @@ function fitDetailText(){
   el.style.fontSize=lo+'px';
  });
 }
+
+// V8: estúdio fullscreen de upload e formatação; compartilha state com o jogo.
+let managementTab='matrix',managementSelectedPlayer=0;
+function managementOpen(){return document.fullscreenElement===$('managementFullscreen')||$('managementFullscreen').classList.contains('mg-window')}
+function managementChangeTab(tab){
+ managementTab=tab==='players'?'players':'matrix';
+ for(const name of ['matrix','players']){
+  $('mgPage'+(name==='matrix'?'Matrix':'Players')).hidden=managementTab!==name;
+  const b=$('mgTab'+(name==='matrix'?'Matrix':'Players'));
+  b.classList.toggle('active',managementTab===name);b.setAttribute('aria-selected',String(managementTab===name));
+ }
+ renderManagement();
+}
+async function openManagement(tab){
+ managementChangeTab(tab);
+ const root=$('managementFullscreen');root.setAttribute('aria-hidden','false');
+ if(document.fullscreenElement===$('presentation'))await document.exitFullscreen();
+ try{
+  if(root.requestFullscreen)await root.requestFullscreen();else throw new Error('Fullscreen não disponível');
+ }catch(e){
+  // Em iOS e alguns contextos embutidos, usa uma tela de gerenciamento ampliada.
+  root.classList.add('mg-window');
+ }
+ renderManagement();
+ $('mgExit').focus({preventScroll:true});
+}
+async function closeManagement(){
+ const root=$('managementFullscreen');
+ if(document.fullscreenElement===root){await document.exitFullscreen()}
+ root.classList.remove('mg-window');root.setAttribute('aria-hidden','true');
+ $('mgMessage').hidden=true;
+}
+function managementLayoutText(){
+ const slots=matrixVisualSlots().length,capacity=state.gridCols*state.gridRows;
+ const base=`${state.gridRows} × ${state.gridCols} · ${capacity} posições · ${state.items.length} pedras`;
+ const padding=slots-state.items.length;
+ return base+(padding>0?` · ${padding} espaço(s) de alinhamento`: '');
+}
+function renderManagement(scores){
+ if(!managementOpen())return;
+ const s=scores||L.computeScores(state.items,state.draws,state.players);
+ $('mgTotal').textContent=state.items.length;
+ $('mgPlayers').textContent=state.players.length;
+ $('mgDrawn').textContent=state.draws.length;
+ $('mgCardsValid').textContent=state.players.length;
+ $('mgCardsWinners').textContent=s.filter(p=>p.complete).length;
+ $('mgLiveStatus').innerHTML='<i></i> Sessão sincronizada';
+ $('mgMatrixNote').textContent=$('matrixNote').textContent;
+ $('mgPlayersNote').textContent=$('playersNote').textContent;
+ $('mgRows').value=state.gridRows;$('mgCols').value=state.gridCols;$('mgAuto').checked=state.autoLayout;
+ $('mgCardRows').value=state.cardRows;$('mgCardCols').value=state.cardCols;$('mgCardAuto').checked=state.cardAuto;
+ $('mgDrawMode').value=state.mode;
+ $('mgLayoutMode').innerHTML=$('layoutMode').innerHTML;
+ $('mgLayoutMode').value=state.layoutMode;
+ $('mgReshuffle').hidden=state.layoutMode!=='shuffled';
+ $('mgMatrixMeta').textContent=$('matrixNote').textContent;
+ $('mgMatrixDimension').textContent=`${state.gridRows} × ${state.gridCols}`;
+ $('mgMatrixFooter').textContent=`${state.draws.length} / ${state.items.length} sorteadas`;
+ const layout=matrixVisualSlots(),space=layout.length-state.items.length;
+ $('mgCapacityNote').textContent=managementLayoutText()+
+  (state.autoLayout?' · linhas automáticas':space>0?' · pares/trios preservados':' · formato manual');
+ $('mgCardCapacity').textContent=`${state.cardRows} × ${state.cardCols} · ${state.cardRows*state.cardCols} posições · ${state.cardAuto?'ajuste automático':'configuração manual'}`;
+ $('mgCardsDimension').textContent=`${state.cardRows} × ${state.cardCols}`;
+ document.querySelectorAll('[data-mg-size]').forEach(b=>b.classList.toggle('active',b.dataset.mgSize===`${state.gridRows}x${state.gridCols}`));
+ document.querySelectorAll('[data-mg-card-size]').forEach(b=>b.classList.toggle('active',b.dataset.mgCardSize===`${state.cardRows}x${state.cardCols}`));
+ const ids=new Map(state.items.map((it,i)=>[it.id,{item:it,i:i+1}]));
+ const drawn=new Set(state.draws),last=state.draws.at(-1),capacity=state.gridRows*state.gridCols;
+ $('mgMatrixGrid').style.gridTemplateColumns=`repeat(${state.gridCols},minmax(0,1fr))`;
+ $('mgMatrixGrid').innerHTML=Array.from({length:capacity},(_,i)=>{
+  const it=ids.get(layout[i]);if(!it)return '<div class="mg-stone is-empty" aria-hidden="true"></div>';
+  const c=it.item.id===last?'is-last':drawn.has(it.item.id)?'is-drawn':'';
+  return `<div class="mg-stone ${c}" title="${esc(it.item.text)}"><span class="mg-stone-index">${String(it.i).padStart(2,'0')}</span>${esc(it.item.text)}</div>`;
+ }).join('');
+ $('mgStudentsList').innerHTML=s.filter(p=>L.normalize(p.name).includes(L.normalize($('mgStudentSearch').value))).map(p=>
+  `<button type="button" class="mg-student-btn ${managementSelectedPlayer===p.index?'active':''} ${p.complete?'is-winner':''}" data-mg-person="${p.index}"><span>${esc(p.name)}</span><span class="mg-person-count">${p.matched}/${p.total}</span></button>`
+ ).join('')||'<p class="mg-empty">Nenhum estudante encontrado. Importe a planilha de cartelas ou limpe a busca.</p>';
+ if(!state.players[managementSelectedPlayer])managementSelectedPlayer=0;
+ const player=state.players[managementSelectedPlayer];
+ if(!player){
+  $('mgStudentName').textContent='Nenhum participante';$('mgStudentScore').textContent='—';
+  $('mgStudentGrid').innerHTML='<p class="mg-empty">Importe as cartelas para visualizar o preenchimento dos alunos.</p>';
+  $('mgStudentFooter').textContent='Azul: disponível · Verde: sorteada · Amarelo: última sorteada.';
+ }else{
+  const score=s.find(x=>x.index===managementSelectedPlayer);
+  $('mgStudentName').textContent=player.name;
+  $('mgStudentScore').textContent=score?`${score.matched}/${score.total}`:'—';
+  const lookup=new Map(state.items.map(x=>[L.normalize(x.text),x.id]));
+  const cells=player.items.map(value=>{
+   const id=lookup.get(L.normalize(value));const cls=!id?'is-unknown':id===last?'is-last':drawn.has(id)?'is-drawn':'';
+   return `<div class="mg-card-stone ${cls}" title="${esc(value)}">${esc(value)}</div>`;
+  });
+  const count=Math.max(player.items.length,state.cardCols*state.cardRows);
+  while(cells.length<count)cells.push('<div class="mg-card-stone is-empty" aria-hidden="true"></div>');
+  $('mgStudentGrid').style.gridTemplateColumns=`repeat(${state.cardCols},minmax(0,1fr))`;
+  $('mgStudentGrid').innerHTML=cells.join('');
+  $('mgStudentFooter').textContent=(score?.unknown.length?`${score.unknown.length} pedra(s) não encontrada(s) na matriz · `:'')+
+   'Azul: disponível · Verde: sorteada · Amarelo: última sorteada.';
+ }
+ requestAnimationFrame(fitManagementText);
+}
+function fitManagementText(){
+ if(!managementOpen()||!measure)return;
+ for(const id of ['mgMatrixGrid','mgStudentGrid']){
+  const root=$(id);root.querySelectorAll(id==='mgMatrixGrid'?'.mg-stone:not(.is-empty)':'.mg-card-stone:not(.is-empty)').forEach(el=>{
+   const label=el.childNodes.length===2?el.childNodes[1]?.textContent:el.textContent;
+   if(!label)return;
+   const width=Math.max(20,el.clientWidth-12),height=Math.max(27,el.clientHeight-15);
+   let lo=9,hi=Math.min(19,Math.round(width/5)+5);
+   while(lo<hi){const mid=Math.ceil((lo+hi)/2);measure.font=`800 ${mid}px system-ui`;
+    if(estimateLines(measure,label,width)*mid*1.13<=height)lo=mid;else hi=mid-1;
+   }
+   el.style.fontSize=lo+'px';
+  });
+ }
+}
+function applyManagementMatrixSize(rows,cols,auto=false){
+ state.gridCols=Math.max(1,Math.min(20,Number(cols)||1));
+ state.gridRows=Math.max(1,Math.min(100,Number(rows)||1));
+ state.autoLayout=auto;render();
+}
+function applyManagementCardSize(rows,cols,auto=false){
+ state.cardCols=Math.max(1,Math.min(20,Number(cols)||1));
+ state.cardRows=Math.max(1,Math.min(100,Number(rows)||1));
+ state.cardAuto=auto;render();
+}
+function bindManagement(){
+ $('btnManageMatrix').addEventListener('click',()=>openManagement('matrix'));
+ $('btnManagePlayers').addEventListener('click',()=>openManagement('players'));
+ $('mgTabMatrix').addEventListener('click',()=>managementChangeTab('matrix'));
+ $('mgTabPlayers').addEventListener('click',()=>managementChangeTab('players'));
+ $('mgExit').addEventListener('click',closeManagement);
+ $('mgDone').addEventListener('click',closeManagement);
+ $('mgMatrixFile').addEventListener('change',async e=>{const file=e.target.files?.[0];if(file)await uploadMatrix(file);e.target.value='';renderManagement()});
+ $('mgPlayersFile').addEventListener('change',async e=>{const file=e.target.files?.[0];if(file)await uploadPlayers(file);e.target.value='';renderManagement()});
+ for(const [zone,fn] of [['mgMatrixDrop',uploadMatrix],['mgPlayersDrop',uploadPlayers]]){
+  $(zone).addEventListener('dragover',e=>{e.preventDefault();$(zone).classList.add('is-over')});
+  $(zone).addEventListener('dragleave',()=>$(zone).classList.remove('is-over'));
+  $(zone).addEventListener('drop',async e=>{e.preventDefault();$(zone).classList.remove('is-over');const f=e.dataTransfer?.files?.[0];if(f){await fn(f);renderManagement()}});
+ }
+ $('mgMatrixPresets').addEventListener('click',e=>{
+  const b=e.target.closest('[data-mg-size]');if(!b)return;
+  const [r,c]=b.dataset.mgSize.split('x').map(Number);applyManagementMatrixSize(r,c);
+ });
+ $('mgCardPresets').addEventListener('click',e=>{
+  const b=e.target.closest('[data-mg-card-size]');if(!b)return;
+  const [r,c]=b.dataset.mgCardSize.split('x').map(Number);applyManagementCardSize(r,c);
+ });
+ for(const id of ['mgRows','mgCols'])$(id).addEventListener('change',()=>applyManagementMatrixSize($('mgRows').value,$('mgCols').value,false));
+ $('mgAuto').addEventListener('change',e=>{state.autoLayout=e.target.checked;render()});
+ for(const id of ['mgCardRows','mgCardCols'])$(id).addEventListener('change',()=>applyManagementCardSize($('mgCardRows').value,$('mgCardCols').value,false));
+ $('mgCardAuto').addEventListener('change',e=>{state.cardAuto=e.target.checked;render()});
+ $('mgDrawMode').addEventListener('change',e=>{
+  if(state.draws.length&&!confirm('Alterar a regra de sorteio reinicia o histórico. Continuar?')){renderManagement();return}
+  state.mode=e.target.value;state.items=L.groupsToItems(state.sourceRows,state.mode);state.draws=[];state.queue=[];render();
+ });
+ $('mgLayoutMode').addEventListener('change',e=>{state.layoutMode=e.target.value;render()});
+ $('mgReshuffle').addEventListener('click',()=>{state.layoutSeed=(Math.floor(Math.random()*4294967296)>>>0)||1;render()});
+ $('mgDownloadCards').addEventListener('click',()=>download('modelo_cartelas_alunos.csv',sampleCSV()));
+ $('mgStudentSearch').addEventListener('input',()=>renderManagement());
+ $('mgStudentsList').addEventListener('click',e=>{const b=e.target.closest('[data-mg-person]');if(b){managementSelectedPlayer=Number(b.dataset.mgPerson);renderManagement()}});
+ document.addEventListener('fullscreenchange',()=>{
+  const mg=$('managementFullscreen');
+  if(document.fullscreenElement!==mg&&!mg.classList.contains('mg-window'))mg.setAttribute('aria-hidden','true');
+  renderManagement();
+ });
+ document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&$('managementFullscreen').classList.contains('mg-window'))closeManagement();
+ });
+ window.addEventListener('resize',()=>{if(managementOpen())requestAnimationFrame(fitManagementText)});
+}
+
 function bind(){
+ bindManagement();
  for(const name of ['winClose','fsWinClose'])$(name).addEventListener('click',closeWinnerNotice);
  for(const name of ['winResults','fsWinResults'])$(name).addEventListener('click',showWinnerResults);
  // Bloqueia interação com a matriz enquanto o anúncio estiver aberto.
