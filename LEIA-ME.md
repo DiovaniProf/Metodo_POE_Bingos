@@ -1,3 +1,14 @@
+# Bingo Inteligente V8.1 — Organização das pedras em linguagem didática
+
+Nesta atualização, a etapa 03 do Estúdio de Matriz foi reescrita com duas perguntas: **como sortear?** e **como mostrar na matriz?**.
+
+- Explicações atualizadas automaticamente conforme a modalidade selecionada;
+- Exemplos visíveis de par (Paraná → Curitiba) e trio (pedir → peço → pedi);
+- Opções para visualizar pares/trios juntos, parcialmente juntos ou espalhados;
+- Esclarecimento de que a aparência não altera a ordem do sorteio, os registros anteriores ou as cartelas.
+
+Esta atualização é apenas de linguagem e apresentação: a lógica de sorteios, importação Excel, placar, ranking e projeção é a mesma da V8.
+
 # Bingo Inteligente V8.0 — Estúdio de gerenciamento em tela cheia
 
 ## Novidade da versão 8

@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#081428">
-  <title>Bingo Inteligente V8 — Gestão de matrizes e cartelas</title>
+  <title>Bingo Inteligente V8.1 — Organização didática</title>
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="fullscreen.css">
   <link rel="stylesheet" href="winners.css">
@@ -238,13 +238,21 @@
             <p class="mg-inline-note" id="mgCapacityNote">A matriz se ajustará ao total de pedras.</p>
           </article>
           <article class="mg-card">
-            <div class="mg-card-heading"><span class="mg-step">03</span><div><h3>Organização das pedras</h3><p>Visualização independente da sequência sorteada</p></div></div>
-            <label class="mg-form-label" for="mgDrawMode">REGRA DE SORTEIO</label>
-            <select id="mgDrawMode" class="mg-select"><option value="groups">Vinculado · par ou trio em sequência</option><option value="individual">Individual · todas aleatórias</option></select>
-            <label class="mg-form-label" for="mgLayoutMode">APRESENTAÇÃO NA MATRIZ</label>
-            <select id="mgLayoutMode" class="mg-select"></select>
-            <button type="button" id="mgReshuffle" class="mg-secondary-button" hidden>⤨ Reembaralhar posições</button>
-            <p class="mg-inline-note">Mudar a posição visual não altera os sorteios já feitos nem a ordem interna dos pares e trios.</p>
+            <div class="mg-card-heading"><span class="mg-step">03</span><div><h3>Como organizar as pedras do bingo?</h3><p>Defina primeiro o sorteio e depois onde as palavras vão aparecer.</p></div></div>
+            <p class="mg-intro-guide">São <strong>duas escolhas diferentes</strong>: a ordem em que as pedras são sorteadas e a posição delas na cartela matriz.</p>
+            <label class="mg-form-label mg-clear-label" for="mgDrawMode">1. COMO VOCÊ QUER SORTEAR?</label>
+            <select id="mgDrawMode" class="mg-select" aria-describedby="mgDrawExplain"><option value="groups">Em sequência: as palavras do mesmo par ou trio</option><option value="individual">Uma por vez: qualquer pedra ainda não sorteada</option></select>
+            <p class="mg-choice-explain" id="mgDrawExplain" aria-live="polite">Se sair Paraná, a próxima pedra será Curitiba. Para trios, também sai a terceira palavra antes de começar outro grupo.</p>
+            <label class="mg-form-label mg-clear-label" for="mgLayoutMode">2. COMO AS PALAVRAS DEVEM APARECER NA MATRIZ?</label>
+            <select id="mgLayoutMode" class="mg-select" aria-describedby="mgLayoutExplain"></select>
+            <p class="mg-choice-explain" id="mgLayoutExplain" aria-live="polite">Você pode mostrar as palavras lado a lado ou espalhá-las. Isso muda só a aparência da matriz.</p>
+            <button type="button" id="mgReshuffle" class="mg-secondary-button" hidden>⤨ Misturar novamente as posições na matriz</button>
+            <div class="mg-example" aria-label="Exemplos de sorteio em sequência">
+              <span class="mg-example-heading">EXEMPLOS PARA ENTENDER</span>
+              <div class="mg-example-pair"><span>Par de informações</span><strong>Paraná <b aria-hidden="true">→</b> Curitiba</strong></div>
+              <div class="mg-example-pair"><span>Trio de informações</span><strong>pedir <b aria-hidden="true">→</b> peço <b aria-hidden="true">→</b> pedi</strong></div>
+            </div>
+            <p class="mg-final-note"><strong>Importante:</strong> mesmo quando as palavras aparecem misturadas na matriz, o sorteio em sequência continua seguindo o par ou trio da planilha. Misturar as posições <strong>não apaga os sorteios feitos</strong>.</p>
           </article>
         </div>
         <div class="mg-preview-pane">

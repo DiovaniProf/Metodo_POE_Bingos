@@ -39,10 +39,10 @@ function maximumGroupSize(){
 function updateLayoutOptions(){
  const size=maximumGroupSize();
  const options=size>=3?
-  [['together','Trio em sequência — 3 palavras juntas'],['two','Duas palavras próximas — 3ª separada'],['shuffled','Trio embaralhado — posições aleatórias']]:
+  [['together','Trio: mostrar as 3 palavras juntas'],['two','Trio: mostrar 2 juntas e a 3ª separada'],['shuffled','Trio: mostrar as 3 espalhadas pela matriz']]:
   size===2?
-  [['together','Par lado a lado — 2 palavras juntas'],['shuffled','Par embaralhado — posições aleatórias']]:
-  [['together','Pedras na ordem do dicionário'],['shuffled','Pedras embaralhadas na matriz']];
+  [['together','Par: mostrar as 2 palavras lado a lado'],['shuffled','Par: mostrar as 2 palavras em posições diferentes']]:
+  [['together','Mostrar os itens na ordem da planilha'],['shuffled','Espalhar os itens pela matriz']];
  if(size<3&&state.layoutMode==='two')state.layoutMode='together';
  const control=$('layoutMode');
  const code=options.map(([value,label])=>`<option value="${value}">${esc(label)}</option>`).join('');
@@ -461,6 +461,18 @@ function renderManagement(scores){
  $('mgLayoutMode').innerHTML=$('layoutMode').innerHTML;
  $('mgLayoutMode').value=state.layoutMode;
  $('mgReshuffle').hidden=state.layoutMode!=='shuffled';
+ const groupSize=maximumGroupSize();
+ const hasGroups=state.mode==='groups'&&groupSize>1;
+ $('mgDrawExplain').textContent=hasGroups?
+  (groupSize>=3?'O sistema escolhe um trio: no 1º clique sai a primeira palavra; nos cliques seguintes saem a segunda e a terceira. Só depois começa outro grupo. Ex.: pedir → peço → pedi.':'O sistema escolhe um par: no 1º clique sai a primeira palavra; no próximo clique sai a segunda. Só depois começa outro par. Ex.: Paraná → Curitiba.'):
+  (state.mode==='groups'?'Cada linha tem apenas uma pedra; por isso cada clique sorteia um novo item.':'A cada clique, o bingo escolhe uma pedra que ainda não saiu. Não precisa respeitar pares nem trios. Ideal para números ou nomes avulsos.');
+ $('mgLayoutExplain').textContent=state.layoutMode==='shuffled'?
+  'As pedras aparecem em lugares diferentes da matriz. Isso não muda a sequência escolhida acima, nem apaga os sorteios anteriores.':
+  state.layoutMode==='two'?
+  'Nos trios, duas palavras ficam lado a lado e a terceira aparece em outro lugar. As três continuam participando normalmente do sorteio.':
+  groupSize>=3?'As três palavras de cada trio aparecem juntas na matriz, facilitando a leitura.':
+  groupSize===2?'As duas palavras de cada par aparecem juntas na matriz, facilitando a associação.':
+  'Os itens aparecem na ordem da planilha. O sorteio segue a regra escolhida acima.';
  $('mgMatrixMeta').textContent=$('matrixNote').textContent;
  $('mgMatrixDimension').textContent=`${state.gridRows} × ${state.gridCols}`;
  $('mgMatrixFooter').textContent=`${state.draws.length} / ${state.items.length} sorteadas`;
