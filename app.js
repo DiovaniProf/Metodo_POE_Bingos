@@ -39,10 +39,10 @@ function maximumGroupSize(){
 function updateLayoutOptions(){
  const size=maximumGroupSize();
  const options=size>=3?
-  [['together','Trio em sequência — 3 palavras juntas'],['two','Duas palavras próximas — 3ª separada'],['shuffled','Trio embaralhado — posições aleatórias']]:
+  [['together','Trio: mostrar as 3 palavras juntas'],['two','Trio: mostrar 2 juntas e a 3ª separada'],['shuffled','Trio: mostrar as 3 espalhadas pela matriz']]:
   size===2?
-  [['together','Par lado a lado — 2 palavras juntas'],['shuffled','Par embaralhado — posições aleatórias']]:
-  [['together','Pedras na ordem do dicionário'],['shuffled','Pedras embaralhadas na matriz']];
+  [['together','Par: mostrar as 2 palavras lado a lado'],['shuffled','Par: mostrar as 2 palavras em posições diferentes']]:
+  [['together','Mostrar os itens na ordem da planilha'],['shuffled','Espalhar os itens pela matriz']];
  if(size<3&&state.layoutMode==='two')state.layoutMode='together';
  const control=$('layoutMode');
  const code=options.map(([value,label])=>`<option value="${value}">${esc(label)}</option>`).join('');
@@ -128,16 +128,20 @@ function renderMatrix(){
  requestAnimationFrame(fitStoneText);
 }
 function estimateLines(ctx,text,maxWidth){
- // Simula a quebra natural de palavras; palavras muito compridas também quebram.
- const words=text.split(/\s+/).filter(Boolean);let lines=1,line='';
+ // Quebra somente ENTRE palavras. Nunca divide Curitiba ou Rondônia no meio.
+ const words=String(text||'').split(/\s+/).filter(Boolean);let lines=1,line='';
+ if(!words.length)return 1;
  for(const word of words){
   const trial=line?line+' '+word:word;
   if(ctx.measureText(trial).width<=maxWidth){line=trial;continue}
   if(line){lines++;line=''}
-  if(ctx.measureText(word).width<=maxWidth){line=word;continue}
-  let frag='';for(const ch of word){const next=frag+ch;if(ctx.measureText(next).width>maxWidth&&frag){lines++;frag=ch}else frag=next}line=frag;
+  // Palavra isolada permanece inteira; a fonte é reduzida pelo ajuste responsivo.
+  line=word;
  }
  return lines;
+}
+function fitsLongestWord(ctx,text,width){
+ return String(text||'').split(/\s+/).filter(Boolean).every(w=>ctx.measureText(w).width<=width+1);
 }
 const measureCanvas=document.createElement('canvas');const measure=measureCanvas.getContext('2d');
 function fitStoneText(){
@@ -160,10 +164,10 @@ function fitStoneText(){
    const t=cell.querySelector('.stone-label');if(!t)return;
    const width=Math.max(cell.clientWidth-(projection?20:14),15);
    const height=Math.max(cell.clientHeight-(projection?15:20),16);
-   let lo=projection?10:9,hi=projection?Math.min(46,Math.round(width/5)+12):Math.min(22,Math.round(width/6)+9);
+   let lo=projection?7:7,hi=projection?Math.min(46,Math.round(width/5)+12):Math.min(22,Math.round(width/6)+9);
    while(lo<hi){const mid=Math.ceil((lo+hi)/2);measure.font=`800 ${mid}px system-ui`;
     const lines=estimateLines(measure,t.textContent,width);
-    if(lines*mid*1.12<=height)lo=mid;else hi=mid-1;
+    if(lines*mid*1.12<=height&&fitsLongestWord(measure,t.textContent,width))lo=mid;else hi=mid-1;
    }
    t.style.fontSize=lo+'px';
   });
@@ -243,13 +247,13 @@ function fitFullscreenDetailText(){
  if(!measure)return;
  $('fsDetailGrid').querySelectorAll('.fs-detail-stone:not(.is-empty)').forEach(el=>{
   const width=Math.max(20,el.clientWidth-20),height=Math.max(18,el.clientHeight-16);
-  let lo=10,hi=Math.min(29,Math.round(width/5)+11);
+  let lo=7,hi=Math.min(29,Math.round(width/5)+11);
   // Evita deixar a última letra isolada quando um único termo couber com fonte menor.
   if(!/\s/.test(el.textContent.trim())){
    while(hi>lo){measure.font=`800 ${hi}px system-ui`;if(measure.measureText(el.textContent).width<=width)break;hi--;}
   }
   while(lo<hi){const mid=Math.ceil((lo+hi)/2);measure.font=`800 ${mid}px system-ui`;
-   if(estimateLines(measure,el.textContent,width)*mid*1.12<=height)lo=mid;
+   if(estimateLines(measure,el.textContent,width)*mid*1.12<=height&&fitsLongestWord(measure,el.textContent,width))lo=mid;
    else hi=mid-1;
   }
   el.style.fontSize=lo+'px';
@@ -275,35 +279,105 @@ function changeMatrix(rows,mode){
  render();
  return true;
 }
-async function uploadMatrix(file){try{
- const sheets=await L.parseFile(file);const flex=L.readFlexibleWorkbook(sheets);
+// V9.1 — Importação orientada. Um arquivo completo (Matriz + Dicionário +
+// Digitação) pode ser enviado em qualquer campo; arquivos apenas com cartelas
+// não substituem indevidamente a matriz.
+function isParticipantsOnly(sheets){
+ const hasDictionary=sheets.some(x=>L.normalize(x.name)==='dicionario');
+ const hasMatrix=sheets.some(x=>/^(matriz|pedras|itens|movimentos)$/i.test(L.normalize(x.name)));
+ if(hasDictionary||hasMatrix)return false;
+ return sheets.some(sheet=>{
+  const top=L.tidyRows(sheet.rows)[0]||[];
+  const header=top.map(L.normalize);
+  return header.some(x=>['participante','participantes','aluno','aluna','nome','estudante','jogador'].includes(x))&&
+    header.some(x=>x.startsWith('pedra')||x.startsWith('codigo')||x==='item');
+ }) || sheets.some(x=>/^(cartelas|cartelas dos alunos|participantes|digitacao)$/i.test(L.normalize(x.name)));
+}
+function mismatchedCards(players,items){
+ const keys=new Set(items.map(it=>L.normalize(it.text)));
+ return [...new Set(players.flatMap(p=>p.items.filter(text=>!keys.has(L.normalize(text)))))];
+}
+function uploadStatus(kind,text,state='busy'){
+ const note=$(kind==='matrix'?'matrixNote':'playersNote');
+ const studio=$(kind==='matrix'?'mgMatrixDrop':'mgPlayersDrop');
+ const zone=$(kind==='matrix'?'mgMatrixNote':'mgPlayersNote');
+ note.textContent=text;
+ if(zone)zone.textContent=text;
+ if(studio)studio.dataset.importState=state;
+}
+function uploadError(kind,file,error){
+ const message=(error?.message||'Não foi possível interpretar o arquivo.').trim();
+ uploadStatus(kind,`✕ ${file?.name||'Arquivo'} — ${message}`,'error');
+ notify(message,true);
+}
+async function applyUploadedMatrix(file,sheets){
+ const flex=L.readFlexibleWorkbook(sheets);
+ if(!flex&&isParticipantsOnly(sheets)){
+  // Este arquivo pode ser um CSV ou um XLSX com cartelas, não a matriz.
+  const players=L.parsePlayers(sheets,state.items);
+  const unknown=mismatchedCards(players,state.items);
+  if(unknown.length){
+   throw new Error(`Este arquivo contém cartelas dos alunos, não a matriz. Importe primeiro a matriz de estados e capitais e depois as cartelas no campo “Participantes”. Exemplos de pedras fora da matriz atual: ${unknown.slice(0,3).join(', ')}.`);
+  }
+  if(!players.length)throw new Error('Este arquivo contém cartelas sem participantes preenchidos.');
+  if(state.players.length&&!confirm('O arquivo contém cartelas, não a matriz. Substituir os participantes atuais?'))return false;
+  state.players=players;render();
+  uploadStatus('players',`✓ ${file.name} · ${players.length} cartelas reconhecidas`,'ok');
+  uploadStatus('matrix',`ⓘ Arquivo de cartelas reconhecido. A matriz atual foi mantida.`,'ok');
+  notify(`${players.length} cartelas importadas. A matriz existente foi preservada.`);
+  renderManagement();return true;
+ }
  const sheet=flex?null:selectMatrixSheet(sheets);
  const rows=flex?flex.sourceRows:sheet.rows;
  const suggestedMode=flex?flex.mode:L.inferMatrixMode(rows);
  const tentativeItems=flex?flex.items:L.groupsToItems(rows,suggestedMode);
  const coded=flex?flex.players:(L.hasCodedCards(sheets)?L.parsePlayers(sheets,tentativeItems):null);
- if(changeMatrix(rows,suggestedMode)){
-  if(coded!==null){
-   state.players=coded;
-   $('playersNote').textContent=`✓ ${coded.length} cartelas sincronizadas pelo arquivo da matriz`;
-   render();
-  }
-  $('matrixNote').textContent=`✓ ${file.name} · ${state.items.length} pedras · formato validado${/\.xlsm$/i.test(file.name)?' · macros não executadas':''}`;
-  notify(`Matriz importada: ${state.items.length} pedras.${coded!==null?' '+coded.length+' cartelas sincronizadas.':''}`);
-  renderManagement();
+ if(!changeMatrix(rows,suggestedMode))return false;
+ if(coded!==null){
+  state.players=coded;
+  uploadStatus('players',`✓ ${coded.length} cartelas sincronizadas pelo arquivo da matriz`,'ok');
+  render();
+ }else if(state.players.length){
+  // Não transferir cartelas de uma matriz anterior sem verificar as pedras.
+  const unknown=mismatchedCards(state.players,state.items);
+  if(unknown.length){state.players=[];uploadStatus('players',`ⓘ Participantes anteriores desvinculados: a nova matriz não contém as mesmas pedras.`,'idle');render();}
  }
-}catch(e){notify(e.message,true)}finally{$('matrixFile').value=''}}
-async function uploadPlayers(file){try{
- const sheets=await L.parseFile(file),players=L.parsePlayers(sheets,state.items);
- if(!players.length)throw new Error('A planilha ainda não contém cartelas preenchidas. Digite os códigos e importe novamente.');
- if(state.players.length&&!confirm('Substituir a lista atual de participantes pelas cartelas importadas?'))return;
- state.players=players;render();
- const keys=new Set(state.items.map(i=>L.normalize(i.text)));
- const wrong=players.flatMap(p=>p.items.filter(i=>!keys.has(L.normalize(i))));
- $('playersNote').textContent=`✓ ${file.name} · ${players.length} participantes · formato validado${/\.xlsm$/i.test(file.name)?' · macros não executadas':''}`;
- notify(`Importadas ${players.length} cartelas.${wrong.length?' Atenção: '+wrong.length+' ocorrências de pedras fora da matriz.':''}`,wrong.length>0);
- renderManagement();
-}catch(e){notify(e.message,true)}finally{$('playersFile').value=''}}
+ uploadStatus('matrix',`✓ ${file.name} · ${state.items.length} pedras · formato validado${/\.xlsm$/i.test(file.name)?' · sem execução de macros':''}`,'ok');
+ notify(`Matriz importada: ${state.items.length} pedras.${coded!==null?' '+coded.length+' cartelas sincronizadas.':''}`);
+ renderManagement();return true;
+}
+async function uploadMatrix(file){
+ if(!file)return;
+ uploadStatus('matrix',`Lendo ${file.name} (${Math.max(1,Math.ceil(file.size/1024))} KB)...`,'busy');
+ try{const sheets=await L.parseFile(file);await applyUploadedMatrix(file,sheets)}
+ catch(e){uploadError('matrix',file,e)}
+ finally{$('matrixFile').value=''}
+}
+async function uploadPlayers(file){
+ if(!file)return;
+ uploadStatus('players',`Lendo ${file.name} (${Math.max(1,Math.ceil(file.size/1024))} KB)...`,'busy');
+ try{
+  const sheets=await L.parseFile(file);
+  const full=L.readFlexibleWorkbook(sheets);
+  if(full){
+   // Arquivo com Dicionário e Digitação: evita erro por matriz prévia
+   // diferente (por exemplo, conteúdo de História da Arte carregado antes).
+   await applyUploadedMatrix(file,sheets);
+   uploadStatus('players',`✓ ${file.name} · matriz e ${full.players.length} cartelas sincronizadas`,'ok');
+   renderManagement();return;
+  }
+  const players=L.parsePlayers(sheets,state.items);
+  if(!players.length)throw new Error('A planilha ainda não contém cartelas preenchidas. Digite os códigos e importe novamente.');
+  const wrong=mismatchedCards(players,state.items);
+  if(wrong.length)throw new Error(`Estas cartelas não correspondem à matriz atual. Primeiro carregue a matriz do mesmo conteúdo. Exemplos não encontrados: ${wrong.slice(0,4).join(', ')}.`);
+  if(state.players.length&&!confirm('Substituir a lista atual de participantes pelas cartelas importadas?'))return;
+  state.players=players;render();
+  uploadStatus('players',`✓ ${file.name} · ${players.length} participantes · dados conferidos`,'ok');
+  notify(`Importadas ${players.length} cartelas. Todas as pedras correspondem à matriz.`);
+  renderManagement();
+ }catch(e){uploadError('players',file,e)}
+ finally{$('playersFile').value=''}
+}
 // V3: só anuncia as cartelas completadas NESTA pedra. Empates entram no mesmo aviso.
 function announceWinners(winners){
  if(!winners.length)return;
@@ -399,9 +473,9 @@ function fitDetailText(){
   measure.font='750 10px system-ui';
   el.style.minHeight=Math.max(58,Math.ceil(estimateLines(measure,el.textContent,width)*11+18))+'px';
   const height=el.clientHeight-17;
-  let lo=9,hi=15;
+  let lo=7,hi=15;
   while(lo<hi){const mid=Math.ceil((lo+hi)/2);measure.font=`750 ${mid}px system-ui`;
-   if(estimateLines(measure,el.textContent,width)*mid*1.15<=height)lo=mid;else hi=mid-1;
+   if(estimateLines(measure,el.textContent,width)*mid*1.15<=height&&fitsLongestWord(measure,el.textContent,width))lo=mid;else hi=mid-1;
   }
   el.style.fontSize=lo+'px';
  });
@@ -450,10 +524,13 @@ function renderManagement(scores){
  $('mgTotal').textContent=state.items.length;
  $('mgPlayers').textContent=state.players.length;
  $('mgDrawn').textContent=state.draws.length;
- $('mgCardsValid').textContent=state.players.length;
+ $('mgCardsValid').textContent=s.filter(p=>!p.unknown.length).length;
  $('mgCardsWinners').textContent=s.filter(p=>p.complete).length;
  $('mgLiveStatus').innerHTML='<i></i> Sessão sincronizada';
  $('mgMatrixNote').textContent=$('matrixNote').textContent;
+ if(state.players.length && !$('playersNote').textContent.startsWith('✓')){
+  $('playersNote').textContent=`✓ ${state.players.length} cartelas carregadas e sincronizadas com a matriz`;
+ }
  $('mgPlayersNote').textContent=$('playersNote').textContent;
  $('mgRows').value=state.gridRows;$('mgCols').value=state.gridCols;$('mgAuto').checked=state.autoLayout;
  $('mgCardRows').value=state.cardRows;$('mgCardCols').value=state.cardCols;$('mgCardAuto').checked=state.cardAuto;
@@ -461,6 +538,18 @@ function renderManagement(scores){
  $('mgLayoutMode').innerHTML=$('layoutMode').innerHTML;
  $('mgLayoutMode').value=state.layoutMode;
  $('mgReshuffle').hidden=state.layoutMode!=='shuffled';
+ const groupSize=maximumGroupSize();
+ const hasGroups=state.mode==='groups'&&groupSize>1;
+ $('mgDrawExplain').textContent=hasGroups?
+  (groupSize>=3?'O sistema escolhe um trio: no 1º clique sai a primeira palavra; nos cliques seguintes saem a segunda e a terceira. Só depois começa outro grupo. Ex.: pedir → peço → pedi.':'O sistema escolhe um par: no 1º clique sai a primeira palavra; no próximo clique sai a segunda. Só depois começa outro par. Ex.: Paraná → Curitiba.'):
+  (state.mode==='groups'?'Cada linha tem apenas uma pedra; por isso cada clique sorteia um novo item.':'A cada clique, o bingo escolhe uma pedra que ainda não saiu. Não precisa respeitar pares nem trios. Ideal para números ou nomes avulsos.');
+ $('mgLayoutExplain').textContent=state.layoutMode==='shuffled'?
+  'As pedras aparecem em lugares diferentes da matriz. Isso não muda a sequência escolhida acima, nem apaga os sorteios anteriores.':
+  state.layoutMode==='two'?
+  'Nos trios, duas palavras ficam lado a lado e a terceira aparece em outro lugar. As três continuam participando normalmente do sorteio.':
+  groupSize>=3?'As três palavras de cada trio aparecem juntas na matriz, facilitando a leitura.':
+  groupSize===2?'As duas palavras de cada par aparecem juntas na matriz, facilitando a associação.':
+  'Os itens aparecem na ordem da planilha. O sorteio segue a regra escolhida acima.';
  $('mgMatrixMeta').textContent=$('matrixNote').textContent;
  $('mgMatrixDimension').textContent=`${state.gridRows} × ${state.gridCols}`;
  $('mgMatrixFooter').textContent=`${state.draws.length} / ${state.items.length} sorteadas`;
@@ -513,9 +602,9 @@ function fitManagementText(){
    const label=el.childNodes.length===2?el.childNodes[1]?.textContent:el.textContent;
    if(!label)return;
    const width=Math.max(20,el.clientWidth-12),height=Math.max(27,el.clientHeight-15);
-   let lo=9,hi=Math.min(19,Math.round(width/5)+5);
+   let lo=7,hi=Math.min(19,Math.round(width/5)+5);
    while(lo<hi){const mid=Math.ceil((lo+hi)/2);measure.font=`800 ${mid}px system-ui`;
-    if(estimateLines(measure,label,width)*mid*1.13<=height)lo=mid;else hi=mid-1;
+    if(estimateLines(measure,label,width)*mid*1.13<=height&&fitsLongestWord(measure,label,width))lo=mid;else hi=mid-1;
    }
    el.style.fontSize=lo+'px';
   });

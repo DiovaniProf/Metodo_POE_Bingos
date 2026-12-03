@@ -241,7 +241,8 @@ function codeString(value,strict=true){
  const raw=label(value);
  if(!/^\d+$/.test(raw) || Number(raw)<1)throw new Error(`Código inválido “${raw}”. Informe 01 a 09 para os primeiros nove códigos.`);
  const canonical=String(Number(raw)).padStart(2,'0');
- if(strict&&raw!==canonical)throw new Error(`Código “${raw}”: digite ${canonical} (formato exato, com zero inicial para 01 a 09). Formate as células como TEXTO.`);
+ // Excel/Google Planilhas podem gravar 01 como número 1 mesmo com a célula formatada como 00.
+ // Normalize sempre ao formato 01–09 na leitura, sem rejeitar um código válido.
  return canonical;
 }
 function dictionaryFromSheets(sheets){

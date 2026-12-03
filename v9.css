@@ -31,3 +31,10 @@ body.audience-mode .matrix-action-zone{max-width:1250px;width:calc(100% - 32px);
 @media(max-width:740px){.mg-workflow{overflow-x:auto;padding-bottom:8px}.mg-workflow-step{min-width:105px}.v9-view-switch{margin-right:0}.matrix-action-zone .draw-actions{grid-template-columns:minmax(0,1fr) minmax(94px,.43fr)}.matrix-action-zone .current-draw{grid-template-columns:1fr}.matrix-action-zone .current-draw span{grid-column:1;grid-row:auto}.matrix-action-zone .btn-draw{font-size:14px}.matrix-action-zone #btnRestart{font-size:11px}}
 /* No modo aluno, ocultar inclusive o download da matriz. */
 body.audience-mode #btnDownloadMatrix{display:none!important}
+
+/* V9.1 — confirmação visível e persistente do upload. */
+.mg-import-guide{background:#0b304c;border:1px solid #316583;border-radius:10px;color:#d7efff;font-size:12px;line-height:1.5;padding:12px;margin:12px 0 5px}.mg-import-guide strong{overflow-wrap:anywhere;color:#86e7ff}
+.mg-upload[data-import-state="busy"],.upload-zone[data-import-state="busy"]{border-color:#f2ca70!important;filter:brightness(1.12)}
+.mg-upload[data-import-state="ok"],.upload-zone[data-import-state="ok"]{border-color:#3bce9c!important}
+.mg-upload[data-import-state="error"],.upload-zone[data-import-state="error"]{border-color:#ff868e!important;background:linear-gradient(140deg,#49283b,#14243b)!important}
+.mg-file-status{overflow-wrap:anywhere}.mg-file-status:has(+ .mg-info){max-width:100%}
